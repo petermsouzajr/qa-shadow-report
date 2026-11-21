@@ -1,4 +1,5 @@
-import { sheets } from '../auth.js';
+import { requireSheetsClient } from '../../utils/errors.js';
+import { sheets, initializationError } from '../auth.js';
 import { GOOGLE_SHEET_ID } from '../../../constants.js';
 
 /**
@@ -11,12 +12,12 @@ export const getTopLevelSpreadsheetData = async (
   spreadsheetId = GOOGLE_SHEET_ID()
 ) => {
   try {
-    const response = await sheets.spreadsheets.get({
+    const response = await requireSheetsClient(sheets, initializationError).spreadsheets.get({
       spreadsheetId,
     });
     return response.data;
   } catch (error) {
-    throw new Error(`Failed to get spreadsheet data: ${error.message}`);
+    throw new Error('Failed to get spreadsheet data.', { cause: error });
   }
 };
 
@@ -31,18 +32,16 @@ export const getTabValuesByTitle = async (
   tabTitle,
   sheetsInstance = sheets
 ) => {
-  if (!sheetsInstance) {
-    throw new Error('Invalid sheets instance');
-  }
+  const client = requireSheetsClient(sheetsInstance, initializationError);
 
   try {
-    const response = await sheetsInstance.spreadsheets.values.get({
+    const response = await client.spreadsheets.values.get({
       spreadsheetId: GOOGLE_SHEET_ID(),
       range: tabTitle,
     });
     return response.data.values || [];
   } catch (error) {
-    throw new Error(`Failed to get tab values: ${error.message}`);
+    throw new Error('Failed to get tab values.', { cause: error });
   }
 };
 
@@ -60,7 +59,7 @@ export const getTabIdFromTitle = async (tabTitle) => {
     );
     return sheet ? sheet.properties.sheetId : null;
   } catch (error) {
-    throw new Error(`Failed to get tab ID: ${error.message}`);
+    throw new Error('Failed to get tab ID.', { cause: error });
   }
 };
 
@@ -78,7 +77,7 @@ export const getTabIdFromWeeklyTitle = async (tabTitle) => {
     );
     return sheet ? sheet.properties.sheetId : null;
   } catch (error) {
-    throw new Error(`Failed to get weekly tab ID: ${error.message}`);
+    throw new Error('Failed to get weekly tab ID.', { cause: error });
   }
 };
 
@@ -100,6 +99,6 @@ export const getExistingTabTitlesInRange = async (startDate, endDate) => {
         return date >= startDate && date <= endDate;
       });
   } catch (error) {
-    throw new Error(`Failed to get tab titles in range: ${error.message}`);
+    throw new Error('Failed to get tab titles in range.', { cause: error });
   }
 };

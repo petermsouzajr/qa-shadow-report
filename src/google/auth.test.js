@@ -78,11 +78,13 @@ describe('Google Sheets Authentication', () => {
       }));
 
       // Import the module
-      const { auth, sheets, spreadsheetId } = await import('./auth.js');
+      const { auth, sheets, spreadsheetId, getAuthContext } =
+        await import('./auth.js');
 
       expect(auth).toBeDefined();
       expect(sheets).toBeDefined();
       expect(spreadsheetId).toBe('dummy-spreadsheet-id');
+      expect(getAuthContext()).toEqual({ auth, sheets, spreadsheetId });
     });
 
     test('should handle missing key file path', async () => {
@@ -152,6 +154,23 @@ describe('Google Sheets Authentication', () => {
   });
 
   describe('Error Handling', () => {
+    test('skips Google authentication for CSV output', async () => {
+      const GoogleAuth = jest.fn(() => { throw new Error('Invalid key'); });
+      jest.unstable_mockModule('googleapis', () => ({
+        google: { auth: { GoogleAuth }, sheets: jest.fn() },
+      }));
+      const originalArgv = process.argv;
+      process.argv = [...originalArgv, '--csv'];
+      try {
+        const { getAuthContext } = await import('./auth.js');
+        expect(getAuthContext().initializationError).toBeUndefined();
+        expect(GoogleAuth).not.toHaveBeenCalled();
+        expect(mockConsoleError).not.toHaveBeenCalled();
+      } finally {
+        process.argv = originalArgv;
+      }
+    });
+
     test('should handle Google API client initialization failure', async () => {
       // Mock the modules
       await jest.unstable_mockModule('googleapis', () => ({
@@ -173,15 +192,19 @@ describe('Google Sheets Authentication', () => {
       }));
 
       // Import the module
-      const { auth, sheets, spreadsheetId } = await import('./auth.js');
+      const { auth, sheets, spreadsheetId, getAuthContext } = await import('./auth.js');
 
-      expect(auth).toBeDefined();
+      expect(auth).toBeUndefined();
       expect(sheets).toBeUndefined();
-      expect(spreadsheetId).toBe('dummy-spreadsheet-id');
-      expect(mockConsoleError).toHaveBeenCalledWith(
-        'Error obtaining Google API client:',
-        expect.any(Error)
-      );
+      expect(spreadsheetId).toBeUndefined();
+      const { initializationError } = getAuthContext();
+      expect(initializationError).toBeInstanceOf(Error);
+      const { batchUpdateMasterSheet } = await import('./googleSheetIntegration/writeToSheet.js');
+      await expect(batchUpdateMasterSheet({ requests: [] })).rejects.toMatchObject({
+        code: 'GOOGLE_SHEETS_NOT_CONFIGURED',
+        cause: initializationError,
+      });
+      expect(mockConsoleError).not.toHaveBeenCalled();
     });
 
     test('should handle GoogleAuth initialization failure', async () => {
@@ -203,15 +226,19 @@ describe('Google Sheets Authentication', () => {
       }));
 
       // Import the module
-      const { auth, sheets, spreadsheetId } = await import('./auth.js');
+      const { auth, sheets, spreadsheetId, getAuthContext } = await import('./auth.js');
 
-      expect(auth).toBeNull();
+      expect(auth).toBeUndefined();
       expect(sheets).toBeUndefined();
-      expect(spreadsheetId).toBe('dummy-spreadsheet-id');
-      expect(mockConsoleError).toHaveBeenCalledWith(
-        'Could not load the default credentials. Please ensure the Google credentials file exists and is properly configured.'
-      );
-      expect(mockConsoleError).toHaveBeenCalledWith(expect.any(Error));
+      expect(spreadsheetId).toBeUndefined();
+      const { initializationError } = getAuthContext();
+      expect(initializationError).toBeInstanceOf(Error);
+      const { batchUpdateMasterSheet } = await import('./googleSheetIntegration/writeToSheet.js');
+      await expect(batchUpdateMasterSheet({ requests: [] })).rejects.toMatchObject({
+        code: 'GOOGLE_SHEETS_NOT_CONFIGURED',
+        cause: initializationError,
+      });
+      expect(mockConsoleError).not.toHaveBeenCalled();
     });
 
     test('should handle sheets API initialization failure', async () => {
@@ -235,15 +262,19 @@ describe('Google Sheets Authentication', () => {
       }));
 
       // Import the module
-      const { auth, sheets, spreadsheetId } = await import('./auth.js');
+      const { auth, sheets, spreadsheetId, getAuthContext } = await import('./auth.js');
 
-      expect(auth).toBeDefined();
+      expect(auth).toBeUndefined();
       expect(sheets).toBeUndefined();
-      expect(spreadsheetId).toBe('dummy-spreadsheet-id');
-      expect(mockConsoleError).toHaveBeenCalledWith(
-        'Error obtaining Google API client:',
-        expect.any(Error)
-      );
+      expect(spreadsheetId).toBeUndefined();
+      const { initializationError } = getAuthContext();
+      expect(initializationError).toBeInstanceOf(Error);
+      const { batchUpdateMasterSheet } = await import('./googleSheetIntegration/writeToSheet.js');
+      await expect(batchUpdateMasterSheet({ requests: [] })).rejects.toMatchObject({
+        code: 'GOOGLE_SHEETS_NOT_CONFIGURED',
+        cause: initializationError,
+      });
+      expect(mockConsoleError).not.toHaveBeenCalled();
     });
   });
 

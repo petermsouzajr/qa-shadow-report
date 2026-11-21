@@ -7,9 +7,24 @@ import {
   handleWeeklySummary,
 } from './sharedMethods/summaryHandler.js';
 import { spawn } from 'child_process';
-import { GOOGLE_KEYFILE_PATH, GOOGLE_SHEET_ID } from '../constants.js';
+import { checkReportingConfig, GOOGLE_KEYFILE_PATH, GOOGLE_SHEET_ID } from '../constants.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { findProjectRoot } from './utils/projectPaths.js';
+
+/**
+ * Selects an actionable configuration or results diagnostic from an operation error.
+ * @param {unknown} error - Command failure.
+ * @returns {string} User-facing diagnostic.
+ */
+const commandErrorMessage = (error) => {
+  const seen = new Set();
+  for (let current = error; current instanceof Error && !seen.has(current); current = current.cause) {
+    if (['GOOGLE_SHEETS_NOT_CONFIGURED', 'TEST_RESULTS_NOT_AVAILABLE'].includes(current.code)) return current.message;
+    seen.add(current);
+  }
+  return error instanceof Error ? error.message : 'An unexpected error occurred.';
+};
 
 /**
  * Resolves the path to the postInstall.js script.
@@ -22,10 +37,19 @@ const resolvePostInstallScript = () => {
     const postInstallPath = path.join(__dirname, '../scripts/postInstall.js');
     return postInstallPath;
   } catch (error) {
-    console.error('Error: Unable to resolve the path to postInstall.js.');
-    console.error(error);
+    console.error(`Error resolving postInstall.js: ${error.message}`);
+    process.exitCode = 1;
     process.exit(1);
   }
+};
+
+/**
+ * Resolves the consumer project root independently of the current directory.
+ * @returns {string|null} The resolved project root.
+ */
+const resolveProjectRoot = () => {
+  const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
+  return findProjectRoot(moduleDirectory);
 };
 
 /**
@@ -34,6 +58,15 @@ const resolvePostInstallScript = () => {
  * Supports generating daily and monthly reports with optional CSV output and duplication.
  */
 export async function run() {
+  try {
+    checkReportingConfig({
+      skipGoogle: !process.env.CI && (!GOOGLE_KEYFILE_PATH() || GOOGLE_SHEET_ID() === false),
+    });
+  } catch (error) {
+    console.error(commandErrorMessage(error));
+    process.exitCode = 1;
+    return;
+  }
   const args = process.argv.slice(2);
   const commands = args.filter((arg) =>
     ['todays-report', 'monthly-summary', 'weekly-summary'].includes(arg)
@@ -45,7 +78,7 @@ export async function run() {
   const frameworkArg = args.find((arg) =>
     ['cypress', 'playwright', 'cy', 'pw'].includes(arg)
   );
-  const isConfigured = isProjectConfigured();
+  const isConfigured = isProjectConfigured(resolveProjectRoot());
   const framework = frameworkArg || '';
   const isCypress = framework === 'cypress' || framework === 'cy';
   const isPlaywright = framework === 'playwright' || framework === 'pw';
@@ -88,11 +121,11 @@ export async function run() {
     });
 
     child.on('close', (code) => {
-      process.exit(code);
+      process.exit(code ?? 1);
     });
 
     child.on('error', (err) => {
-      console.info('Failed to start postInstall.js:', err);
+      console.error(`Failed to start postInstall.js: ${commandErrorMessage(err)}`);
       process.exit(1);
     });
   } else if (!framework) {
@@ -127,15 +160,17 @@ export async function run() {
         break;
       }
     } catch (error) {
-      console.error('Error executing command:', error);
+      console.error(`Error executing command: ${commandErrorMessage(error)}`);
+      process.exitCode = 1;
     }
   }
 }
 
-const isDirectEntry =
+const isDirectEntry = () =>
   Boolean(process.argv[1]) &&
-  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+  path.resolve(fileURLToPath(import.meta.url)) ===
+    path.resolve(process.argv[1]);
 
-if (isDirectEntry) {
+if (isDirectEntry()) {
   run();
 }

@@ -27,7 +27,7 @@ export const getFormulas = (
     typeof subjectColumn !== 'string' ||
     typeof stateColumn !== 'string'
   ) {
-    throw new Error(
+    throw new TypeError(
       'Invalid input: Ensure all parameters are of the correct type.'
     );
   }
@@ -42,7 +42,6 @@ export const getFormulas = (
       stateColumn
     );
   } catch (error) {
-    console.error('Error generating formulas:', error);
-    throw new Error('Failed to generate formulas');
+    throw new Error('Failed to generate formulas.', { cause: error });
   }
 };
