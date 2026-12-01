@@ -39,3 +39,31 @@ export function findProjectRoot(startPath) {
 
   return null;
 }
+
+export const SHADOW_REPORT_CONFIG_BASENAME = 'shadowReportConfig';
+export const SHADOW_REPORT_CONFIG_EXTENSIONS = ['.js', '.ts', '.mjs'];
+
+/**
+ * Look for a shadowReportConfig file in a project root.
+ * Uses the same extensions already accepted by constants.js.
+ *
+ * @param {string} projectRoot - Directory that should contain the config file.
+ * @returns {string|null} Absolute path to the config file, or null if none exists.
+ */
+export function findShadowReportConfig(projectRoot) {
+  if (!projectRoot) {
+    return null;
+  }
+
+  for (const ext of SHADOW_REPORT_CONFIG_EXTENSIONS) {
+    const filePath = path.join(
+      projectRoot,
+      `${SHADOW_REPORT_CONFIG_BASENAME}${ext}`
+    );
+    if (fs.existsSync(filePath)) {
+      return filePath;
+    }
+  }
+
+  return null;
+}
