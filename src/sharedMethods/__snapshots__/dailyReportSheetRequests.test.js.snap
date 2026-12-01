@@ -1,0 +1,3395 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`handleDailyReport Google Sheets requests Cypress run: sends exactly the same requests as before Maestro styling 1`] = `
+[
+  {
+    "args": [
+      "<TAB>",
+    ],
+    "kind": "createNewTab",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "# ui tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")*(I6:I10="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")*(I6:I10="passed")))/(SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# smoke tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")*(I6:I10="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")*(I6:I10="passed")))/(SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# Cart tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Cart"&"\\s*(,|$)")*(I6:I10="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Cart"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Cart"&"\\s*(,|$)")*(I6:I10="passed")))/(SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Cart"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "# passed tests",
+          "=COUNTIFS(I6:I10, "*passed*")&" ("&ROUND(COUNTIFS(I6:I10, "*passed*")/5 * 100)&"%)"",
+        ],
+        [
+          "# api tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"api"&"\\s*(,|$)")*(I6:I10="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"api"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"api"&"\\s*(,|$)")*(I6:I10="passed")))/(SUMPRODUCT(--(REGEXMATCH(D6:D10,"(?i)(^|,)\\s*"&"api"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# regression tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")*(I6:I10="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")*(I6:I10="passed")))/(SUMPRODUCT(--(REGEXMATCH(E6:E10,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# Auth tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Auth"&"\\s*(,|$)")*(I6:I10="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Auth"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Auth"&"\\s*(,|$)")*(I6:I10="passed")))/(SUMPRODUCT(--(REGEXMATCH(F6:F10,"(?i)(^|,)\\s*"&"Auth"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "# failed tests",
+          "=COUNTIFS(I6:I10, "*failed*")&" ("&ROUND(COUNTIFS(I6:I10, "*failed*")/5 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "# skipped/pending tests",
+          "=COUNTIFS(I6:I10, "<>*passed*", I6:I10, "<>*failed*", I6:I10, "<>*flaky*", I6:I10, "<>not run")&" ("&ROUND(COUNTIFS(I6:I10, "<>*passed*", I6:I10, "<>*failed*", I6:I10, "<>*flaky*", I6:I10, "<>not run")/5 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "# total tests",
+          "=ROWS(I6:I10)",
+        ],
+        [
+          "area",
+          "spec",
+          "test name",
+          "type",
+          "category",
+          "team",
+          "priority",
+          "status",
+          "state",
+          "manual case",
+          "error",
+          "speed",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "cart",
+          "shopping",
+          "Shopping cart  adds an item",
+          "ui",
+          "smoke",
+          "Cart",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:812",
+        ],
+        [
+          "cart",
+          "shopping",
+          "Shopping cart  applies a coupon",
+          "ui",
+          "regression",
+          "Cart",
+          "",
+          "",
+          "pending",
+          "",
+          "",
+          "'0:0:0",
+        ],
+        [
+          "cart",
+          "shopping",
+          "Shopping cart  removes an item",
+          "ui",
+          "regression",
+          "Cart",
+          "",
+          "",
+          "failed",
+          "",
+          "AssertionError: expected 1 to equal 0",
+          "'0:4:120",
+        ],
+        [
+          "login",
+          "login",
+          "Login  accepts valid credentials",
+          "api",
+          "smoke",
+          "Auth",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:301",
+        ],
+        [
+          "login",
+          "login",
+          "Login  locks after 5 attempts",
+          "api",
+          "regression",
+          "Auth",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:1:500",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "- END -",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+              "innerHorizontal": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+              "innerVertical": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "left": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 11,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 0,
+              },
+              "right": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "top": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(I6:I107="failed",true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 0.49803922,
+                      "red": 1,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 10,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 5,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(I6:I107="passed",true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 1,
+                      "red": 0.49803922,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 10,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 5,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(OR(I6:I107="skipped",I6:I107="pending",I6:I107="not run"),true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 1,
+                      "red": 1,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 10,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 5,
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateSheetProperties": {
+              "fields": "gridProperties.frozenRowCount",
+              "properties": {
+                "gridProperties": {
+                  "frozenRowCount": 5,
+                },
+                "sheetId": 4242,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.9,
+                    "green": 0.9,
+                    "red": 0.9,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 0,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.75,
+                    "green": 0.75,
+                    "red": 0.75,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 4,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.75,
+                    "green": 0.75,
+                    "red": 0.75,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 11,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 10,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 27,
+              },
+              "range": {
+                "dimension": "ROWS",
+                "endIndex": 15,
+                "sheetId": 4242,
+                "startIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 12,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startRowIndex": 4,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 12,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 11,
+                "sheetId": 4242,
+                "startRowIndex": 10,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 10,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 4,
+                "sheetId": 4242,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "wrapStrategy": "CLIP",
+                },
+              },
+              "fields": "userEnteredFormat.wrapStrategy",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startRowIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "RIGHT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 3,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startColumnIndex": 2,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 4,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 3,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 9,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 8,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startRowIndex": 4,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 4,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startColumnIndex": 3,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 11,
+                "sheetId": 4242,
+                "startRowIndex": 10,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 6,
+                "endRowIndex": 4,
+                "sheetId": 4242,
+                "startColumnIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "verticalAlignment": "TOP",
+                },
+              },
+              "fields": "userEnteredFormat.verticalAlignment",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startRowIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 180,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 3,
+                "sheetId": 4242,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 160,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 5,
+                "sheetId": 4242,
+                "startIndex": 4,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 160,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 8,
+                "sheetId": 4242,
+                "startIndex": 7,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 120,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 4,
+                "sheetId": 4242,
+                "startIndex": 3,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 120,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 6,
+                "sheetId": 4242,
+                "startIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 8,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 8,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 8,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 8,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+]
+`;
+
+exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matches its snapshot (dummy run, all requests) 1`] = `
+[
+  {
+    "args": [
+      "<TAB>",
+    ],
+    "kind": "createNewTab",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "# mobile tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(D7:D35,"(?i)(^|,)\\s*"&"mobile"&"\\s*(,|$)")*(I7:I35="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(D7:D35,"(?i)(^|,)\\s*"&"mobile"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(D7:D35,"(?i)(^|,)\\s*"&"mobile"&"\\s*(,|$)")*(I7:I35="passed")))/(SUMPRODUCT(--(REGEXMATCH(D7:D35,"(?i)(^|,)\\s*"&"mobile"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# smoke tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")*(I7:I35="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")*(I7:I35="passed")))/(SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# Onboarding tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Onboarding"&"\\s*(,|$)")*(I7:I35="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Onboarding"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Onboarding"&"\\s*(,|$)")*(I7:I35="passed")))/(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Onboarding"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "# passed tests",
+          "=COUNTIFS(I7:I35, "*passed*")&" ("&ROUND(COUNTIFS(I7:I35, "*passed*")/29 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "# regression tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")*(I7:I35="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")*(I7:I35="passed")))/(SUMPRODUCT(--(REGEXMATCH(E7:E35,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# Medications tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Medications"&"\\s*(,|$)")*(I7:I35="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Medications"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Medications"&"\\s*(,|$)")*(I7:I35="passed")))/(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Medications"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "# failed tests",
+          "=COUNTIFS(I7:I35, "*failed*")&" ("&ROUND(COUNTIFS(I7:I35, "*failed*")/29 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "# Appointments tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Appointments"&"\\s*(,|$)")*(I7:I35="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Appointments"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Appointments"&"\\s*(,|$)")*(I7:I35="passed")))/(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Appointments"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "# not run tests",
+          "=COUNTIFS(I7:I35, "*not run*")&" ("&ROUND(COUNTIFS(I7:I35, "*not run*")/29 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "# Profile tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Profile"&"\\s*(,|$)")*(I7:I35="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Profile"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Profile"&"\\s*(,|$)")*(I7:I35="passed")))/(SUMPRODUCT(--(REGEXMATCH(F7:F35,"(?i)(^|,)\\s*"&"Profile"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "# skipped/pending tests",
+          "=COUNTIFS(I7:I35, "<>*passed*", I7:I35, "<>*failed*", I7:I35, "<>*flaky*", I7:I35, "<>not run")&" ("&ROUND(COUNTIFS(I7:I35, "<>*passed*", I7:I35, "<>*failed*", I7:I35, "<>*flaky*", I7:I35, "<>not run")/29 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "# total tests",
+          "=ROWS(I7:I35)",
+        ],
+        [
+          "area",
+          "spec",
+          "test name",
+          "type",
+          "category",
+          "team",
+          "priority",
+          "status",
+          "state",
+          "manual case",
+          "error",
+          "speed",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "appointments",
+          "book-visit",
+          "shows available providers",
+          "mobile",
+          "smoke",
+          "Appointments",
+          "",
+          "",
+          "passed",
+          "C5101",
+          "",
+          "'0:0:612",
+        ],
+        [
+          "appointments",
+          "book-visit",
+          "shows open time slots",
+          "mobile",
+          "smoke",
+          "Appointments",
+          "",
+          "",
+          "passed",
+          "C5102",
+          "",
+          "'0:0:455",
+        ],
+        [
+          "appointments",
+          "book-visit",
+          "confirms the visit",
+          "mobile",
+          "smoke",
+          "Appointments",
+          "",
+          "",
+          "passed",
+          "C5103",
+          "",
+          "'0:0:821",
+        ],
+        [
+          "appointments",
+          "book-visit",
+          "offers to add the visit to the calendar",
+          "mobile",
+          "regression",
+          "Appointments",
+          "",
+          "",
+          "passed",
+          "C5104",
+          "",
+          "'0:0:402",
+        ],
+        [
+          "appointments",
+          "cancel-visit",
+          "lists the upcoming visit",
+          "mobile",
+          "regression",
+          "Appointments",
+          "",
+          "",
+          "passed",
+          "C5201",
+          "",
+          "'0:0:533",
+        ],
+        [
+          "appointments",
+          "cancel-visit",
+          "dismisses the reschedule prompt when shown",
+          "mobile",
+          "regression",
+          "Appointments",
+          "",
+          "",
+          "skipped",
+          "C5202",
+          "",
+          "'0:0:0",
+        ],
+        [
+          "appointments",
+          "cancel-visit",
+          "confirms the cancellation",
+          "mobile",
+          "smoke",
+          "Appointments",
+          "",
+          "",
+          "passed",
+          "C5203",
+          "",
+          "'0:0:702",
+        ],
+        [
+          "medications",
+          "add-medication",
+          "finds the medication by name",
+          "mobile",
+          "smoke",
+          "Medications",
+          "",
+          "",
+          "passed",
+          "C4101",
+          "",
+          "'0:0:744",
+        ],
+        [
+          "medications",
+          "add-medication",
+          "shows dosage options",
+          "mobile",
+          "smoke",
+          "Medications",
+          "",
+          "",
+          "passed",
+          "C4102",
+          "",
+          "'0:0:391",
+        ],
+        [
+          "medications",
+          "add-medication",
+          "shows an interaction hint",
+          "mobile",
+          "regression",
+          "Medications",
+          "",
+          "",
+          "failed",
+          "C4103",
+          "optional check failed (non-blocking)",
+          "'0:17:663",
+        ],
+        [
+          "medications",
+          "add-medication",
+          "lists the new medication",
+          "mobile",
+          "smoke",
+          "Medications",
+          "",
+          "",
+          "passed",
+          "C4104",
+          "",
+          "'0:0:517",
+        ],
+        [
+          "medications",
+          "add-medication",
+          "sets a default reminder",
+          "mobile",
+          "regression",
+          "Medications",
+          "",
+          "",
+          "passed",
+          "C4105",
+          "",
+          "'0:0:366",
+        ],
+        [
+          "medications",
+          "refill-request",
+          "shows the active prescription",
+          "mobile",
+          "smoke",
+          "Medications",
+          "",
+          "",
+          "passed",
+          "C4201",
+          "",
+          "'0:0:588",
+        ],
+        [
+          "medications",
+          "refill-request",
+          "confirms the refill request",
+          "mobile",
+          "smoke",
+          "Medications",
+          "",
+          "",
+          "failed",
+          "C4202",
+          "Assertion is false: "Refill requested" is visible",
+          "'0:18:204",
+        ],
+        [
+          "medications",
+          "refill-request",
+          "shows the pickup pharmacy",
+          "mobile",
+          "regression",
+          "Medications",
+          "",
+          "",
+          "not run",
+          "C4203",
+          "blocked by C4202",
+          "'0:0:0",
+        ],
+        [
+          "medications",
+          "refill-request",
+          "shows the ready time",
+          "mobile",
+          "regression",
+          "Medications",
+          "",
+          "",
+          "not run",
+          "C4204",
+          "blocked by C4202",
+          "'0:0:0",
+        ],
+        [
+          "onboarding",
+          "login",
+          "launches a clean app",
+          "mobile",
+          "smoke",
+          "Onboarding",
+          "",
+          "",
+          "passed",
+          "C3010",
+          "",
+          "'0:3:560",
+        ],
+        [
+          "onboarding",
+          "login",
+          "greets the returning user",
+          "mobile",
+          "smoke",
+          "Onboarding",
+          "",
+          "",
+          "passed",
+          "C3011",
+          "",
+          "'0:0:940",
+        ],
+        [
+          "onboarding",
+          "login",
+          "offers biometric login",
+          "mobile",
+          "regression",
+          "Onboarding",
+          "",
+          "",
+          "passed",
+          "C3012",
+          "",
+          "'0:0:377",
+        ],
+        [
+          "onboarding",
+          "sign-up",
+          "shows the sign up form",
+          "mobile",
+          "smoke",
+          "Onboarding",
+          "",
+          "",
+          "passed",
+          "C3101",
+          "",
+          "'0:0:702",
+        ],
+        [
+          "onboarding",
+          "sign-up",
+          "shows password strength",
+          "mobile",
+          "regression",
+          "Onboarding",
+          "",
+          "",
+          "passed",
+          "C3102",
+          "",
+          "'0:0:412",
+        ],
+        [
+          "onboarding",
+          "sign-up",
+          "unlabeled step failed in sign up with email",
+          "mobile",
+          "",
+          "Onboarding",
+          "",
+          "",
+          "failed",
+          "",
+          "Element not found: Id matching regex: continue_button",
+          "'0:17:481",
+        ],
+        [
+          "onboarding",
+          "sign-up",
+          "asks to verify the email",
+          "mobile",
+          "smoke",
+          "Onboarding",
+          "",
+          "",
+          "not run",
+          "C3103",
+          "blocked by unlabeled step",
+          "'0:0:0",
+        ],
+        [
+          "onboarding",
+          "sign-up",
+          "offers to resend the code",
+          "mobile",
+          "regression",
+          "Onboarding",
+          "",
+          "",
+          "not run",
+          "C3104",
+          "blocked by unlabeled step",
+          "'0:0:0",
+        ],
+        [
+          "profile",
+          "edit-profile",
+          "edit profile details",
+          "mobile",
+          "smoke",
+          "Profile",
+          "",
+          "",
+          "passed",
+          "C6100",
+          "",
+          "'0:9:671",
+        ],
+        [
+          "profile",
+          "notification-settings",
+          "shows the push notification toggle",
+          "mobile",
+          "smoke",
+          "Profile",
+          "",
+          "",
+          "passed",
+          "C6201",
+          "",
+          "'0:0:509",
+        ],
+        [
+          "profile",
+          "notification-settings",
+          "turns on medication reminders",
+          "mobile",
+          "regression",
+          "Profile",
+          "",
+          "",
+          "passed",
+          "C6202",
+          "",
+          "'0:1:960",
+        ],
+        [
+          "profile",
+          "notification-settings",
+          "accepts the system permission prompt",
+          "mobile",
+          "regression",
+          "Profile",
+          "",
+          "",
+          "failed",
+          "C6203",
+          "Element not found: Text matching regex: Allow reminders",
+          "'0:17:722",
+        ],
+        [
+          "profile",
+          "notification-settings",
+          "shows reminders enabled",
+          "mobile",
+          "smoke",
+          "Profile",
+          "",
+          "",
+          "not run",
+          "C6204",
+          "blocked by C6203",
+          "'0:0:0",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "- END -",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+              "innerHorizontal": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+              "innerVertical": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "left": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 36,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 0,
+              },
+              "right": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "top": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(I6:I107="failed",true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 0.49803922,
+                      "red": 1,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 35,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 6,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(I6:I107="passed",true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 1,
+                      "red": 0.49803922,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 35,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 6,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(OR(I6:I107="skipped",I6:I107="pending",I6:I107="not run"),true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 1,
+                      "red": 1,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 35,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 6,
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateSheetProperties": {
+              "fields": "gridProperties.frozenRowCount",
+              "properties": {
+                "gridProperties": {
+                  "frozenRowCount": 6,
+                },
+                "sheetId": 4242,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.9,
+                    "green": 0.9,
+                    "red": 0.9,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 6,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 0,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.75,
+                    "green": 0.75,
+                    "red": 0.75,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 6,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.75,
+                    "green": 0.75,
+                    "red": 0.75,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 36,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 35,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 27,
+              },
+              "range": {
+                "dimension": "ROWS",
+                "endIndex": 41,
+                "sheetId": 4242,
+                "startIndex": 6,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 12,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 6,
+                "sheetId": 4242,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 12,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 36,
+                "sheetId": 4242,
+                "startRowIndex": 35,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 10,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "wrapStrategy": "CLIP",
+                },
+              },
+              "fields": "userEnteredFormat.wrapStrategy",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 35,
+                "sheetId": 4242,
+                "startRowIndex": 6,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "RIGHT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 3,
+                "endRowIndex": 35,
+                "sheetId": 4242,
+                "startColumnIndex": 2,
+                "startRowIndex": 6,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 6,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 4,
+                "endRowIndex": 6,
+                "sheetId": 4242,
+                "startColumnIndex": 3,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 9,
+                "endRowIndex": 6,
+                "sheetId": 4242,
+                "startColumnIndex": 8,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 6,
+                "sheetId": 4242,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 4,
+                "endRowIndex": 35,
+                "sheetId": 4242,
+                "startColumnIndex": 3,
+                "startRowIndex": 6,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 36,
+                "sheetId": 4242,
+                "startRowIndex": 35,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 6,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "verticalAlignment": "TOP",
+                },
+              },
+              "fields": "userEnteredFormat.verticalAlignment",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 35,
+                "sheetId": 4242,
+                "startRowIndex": 6,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 180,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 3,
+                "sheetId": 4242,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 160,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 5,
+                "sheetId": 4242,
+                "startIndex": 4,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 160,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 8,
+                "sheetId": 4242,
+                "startIndex": 7,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 120,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 4,
+                "sheetId": 4242,
+                "startIndex": 3,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 120,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 6,
+                "sheetId": 4242,
+                "startIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 13,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 6,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 22,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 13,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 30,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 22,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 35,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 30,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 6,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 13,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 10,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 18,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 13,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 22,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 18,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 25,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 22,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 30,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 25,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 35,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 31,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 340,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 3,
+                "sheetId": 4242,
+                "startIndex": 2,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 460,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 11,
+                "sheetId": 4242,
+                "startIndex": 10,
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=$I7="not run"",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "textFormat": {
+                      "foregroundColor": {
+                        "blue": 0.42,
+                        "green": 0.42,
+                        "red": 0.42,
+                      },
+                      "italic": true,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 3,
+                    "endRowIndex": 35,
+                    "sheetId": 4242,
+                    "startColumnIndex": 2,
+                    "startRowIndex": 6,
+                  },
+                  {
+                    "endColumnIndex": 11,
+                    "endRowIndex": 35,
+                    "sheetId": 4242,
+                    "startColumnIndex": 10,
+                    "startRowIndex": 6,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=LEFT($K7,36)="optional check failed (non-blocking)"",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "textFormat": {
+                      "foregroundColor": {
+                        "blue": 0,
+                        "green": 0.35,
+                        "red": 0.72,
+                      },
+                      "italic": true,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 11,
+                    "endRowIndex": 35,
+                    "sheetId": 4242,
+                    "startColumnIndex": 10,
+                    "startRowIndex": 6,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID_THICK",
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 10,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 9,
+              },
+            },
+          },
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID_THICK",
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 13,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 12,
+              },
+            },
+          },
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID_THICK",
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 18,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 17,
+              },
+            },
+          },
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID_THICK",
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 22,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 21,
+              },
+            },
+          },
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID_THICK",
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 25,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 24,
+              },
+            },
+          },
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID_THICK",
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 30,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 29,
+              },
+            },
+          },
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID_THICK",
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 31,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 30,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+]
+`;
+
+exports[`handleDailyReport Google Sheets requests Playwright run: sends exactly the same requests as before Maestro styling 1`] = `
+[
+  {
+    "args": [
+      "<TAB>",
+    ],
+    "kind": "createNewTab",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "# ui tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(D6:D21,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")*(I6:I21="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(D6:D21,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(D6:D21,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")*(I6:I21="passed")))/(SUMPRODUCT(--(REGEXMATCH(D6:D21,"(?i)(^|,)\\s*"&"ui"&"\\s*(,|$)")))) * 100)&"%)"",
+          "# smoke tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")*(I6:I21="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")*(I6:I21="passed")))/(SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"smoke"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "",
+          "",
+          "# passed tests",
+          "=COUNTIFS(I6:I21, "*passed*")&" ("&ROUND(COUNTIFS(I6:I21, "*passed*")/16 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "# regression tests passed",
+          "=SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")*(I6:I21="passed")))&" of "&SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")))&"  -  "&"("&ROUND(SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")*(I6:I21="passed")))/(SUMPRODUCT(--(REGEXMATCH(E6:E21,"(?i)(^|,)\\s*"&"regression"&"\\s*(,|$)")))) * 100)&"%)"",
+          "",
+          "",
+          "",
+          "# failed tests",
+          "=COUNTIFS(I6:I21, "*failed*")&" ("&ROUND(COUNTIFS(I6:I21, "*failed*")/16 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "# skipped/pending tests",
+          "=COUNTIFS(I6:I21, "<>*passed*", I6:I21, "<>*failed*", I6:I21, "<>*flaky*", I6:I21, "<>not run")&" ("&ROUND(COUNTIFS(I6:I21, "<>*passed*", I6:I21, "<>*failed*", I6:I21, "<>*flaky*", I6:I21, "<>not run")/16 * 100)&"%)"",
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "# total tests",
+          "=ROWS(I6:I21)",
+        ],
+        [
+          "browser",
+          "spec",
+          "test name",
+          "type",
+          "category",
+          "team",
+          "priority",
+          "status",
+          "state",
+          "manual case",
+          "error",
+          "speed",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "desktop",
+          "embed",
+          "fails at file level",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "failed",
+          "",
+          "Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true",
+          "'0:0:9",
+        ],
+        [
+          "desktop",
+          "embed",
+          "one describe deep passes in one describe",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:0",
+        ],
+        [
+          "desktop",
+          "embed",
+          "outer suite inner suite flaky in nested describe",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "flaky",
+          "",
+          "Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true",
+          "'0:0:7",
+        ],
+        [
+          "desktop",
+          "embed",
+          "outer suite inner suite passes in nested describe",
+          "ui",
+          "regression",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:0",
+        ],
+        [
+          "desktop",
+          "embed",
+          "outer suite inner suite skipped in nested describe",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "skipped",
+          "",
+          "",
+          "'0:0:0",
+        ],
+        [
+          "desktop",
+          "embed",
+          "passes at file level",
+          "ui",
+          "smoke",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:6",
+        ],
+        [
+          "desktop",
+          "embed",
+          "passes at file level with native tags",
+          "ui",
+          "regression",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:4",
+        ],
+        [
+          "desktop",
+          "embed",
+          "shared work   covers both owners",
+          "ui",
+          "smoke,regression",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:1",
+        ],
+        [
+          "mobile",
+          "embed",
+          "fails at file level",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "failed",
+          "",
+          "Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true",
+          "'0:0:10",
+        ],
+        [
+          "mobile",
+          "embed",
+          "one describe deep passes in one describe",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:1",
+        ],
+        [
+          "mobile",
+          "embed",
+          "outer suite inner suite flaky in nested describe",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "flaky",
+          "",
+          "Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true",
+          "'0:0:7",
+        ],
+        [
+          "mobile",
+          "embed",
+          "outer suite inner suite passes in nested describe",
+          "ui",
+          "regression",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:0",
+        ],
+        [
+          "mobile",
+          "embed",
+          "outer suite inner suite skipped in nested describe",
+          "ui",
+          "",
+          "",
+          "",
+          "",
+          "skipped",
+          "",
+          "",
+          "'0:0:0",
+        ],
+        [
+          "mobile",
+          "embed",
+          "passes at file level",
+          "ui",
+          "smoke",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:5",
+        ],
+        [
+          "mobile",
+          "embed",
+          "passes at file level with native tags",
+          "ui",
+          "regression",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:4",
+        ],
+        [
+          "mobile",
+          "embed",
+          "shared work   covers both owners",
+          "ui",
+          "smoke,regression",
+          "",
+          "",
+          "",
+          "passed",
+          "",
+          "",
+          "'0:0:0",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      "<TAB>",
+      [
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "- END -",
+        ],
+      ],
+    ],
+    "kind": "writeToSheet",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateBorders": {
+              "bottom": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+              "innerHorizontal": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+              "innerVertical": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "left": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 22,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 0,
+              },
+              "right": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 1,
+              },
+              "top": {
+                "color": {
+                  "alpha": 1,
+                  "blue": 0,
+                  "green": 0,
+                  "red": 0,
+                },
+                "style": "SOLID",
+                "width": 2,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(I6:I107="failed",true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 0.49803922,
+                      "red": 1,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 21,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 5,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(I6:I107="passed",true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 1,
+                      "red": 0.49803922,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 21,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 5,
+                  },
+                ],
+              },
+            },
+          },
+          {
+            "addConditionalFormatRule": {
+              "rule": {
+                "booleanRule": {
+                  "condition": {
+                    "type": "CUSTOM_FORMULA",
+                    "values": [
+                      {
+                        "userEnteredValue": "=IF(OR(I6:I107="skipped",I6:I107="pending",I6:I107="not run"),true)",
+                      },
+                    ],
+                  },
+                  "format": {
+                    "backgroundColor": {
+                      "blue": 0.49803922,
+                      "green": 1,
+                      "red": 1,
+                    },
+                  },
+                },
+                "ranges": [
+                  {
+                    "endColumnIndex": 9,
+                    "endRowIndex": 21,
+                    "sheetId": 4242,
+                    "startColumnIndex": 8,
+                    "startRowIndex": 5,
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateSheetProperties": {
+              "fields": "gridProperties.frozenRowCount",
+              "properties": {
+                "gridProperties": {
+                  "frozenRowCount": 5,
+                },
+                "sheetId": 4242,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.9,
+                    "green": 0.9,
+                    "red": 0.9,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 0,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.75,
+                    "green": 0.75,
+                    "red": 0.75,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 4,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "backgroundColor": {
+                    "blue": 0.75,
+                    "green": 0.75,
+                    "red": 0.75,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.backgroundColor",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 22,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 21,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 27,
+              },
+              "range": {
+                "dimension": "ROWS",
+                "endIndex": 26,
+                "sheetId": 4242,
+                "startIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 12,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startRowIndex": 4,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 12,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 22,
+                "sheetId": 4242,
+                "startRowIndex": 21,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "textFormat": {
+                    "bold": true,
+                    "fontSize": 10,
+                  },
+                },
+              },
+              "fields": "userEnteredFormat.textFormat",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 4,
+                "sheetId": 4242,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "wrapStrategy": "CLIP",
+                },
+              },
+              "fields": "userEnteredFormat.wrapStrategy",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 21,
+                "sheetId": 4242,
+                "startRowIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "RIGHT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 3,
+                "endRowIndex": 21,
+                "sheetId": 4242,
+                "startColumnIndex": 2,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 4,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 3,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 9,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startColumnIndex": 8,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 5,
+                "sheetId": 4242,
+                "startRowIndex": 4,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 4,
+                "endRowIndex": 21,
+                "sheetId": 4242,
+                "startColumnIndex": 3,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "CENTER",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 12,
+                "endRowIndex": 22,
+                "sheetId": 4242,
+                "startRowIndex": 21,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "horizontalAlignment": "LEFT",
+                },
+              },
+              "fields": "userEnteredFormat.horizontalAlignment",
+              "range": {
+                "endColumnIndex": 6,
+                "endRowIndex": 4,
+                "sheetId": 4242,
+                "startColumnIndex": 5,
+              },
+            },
+          },
+          {
+            "repeatCell": {
+              "cell": {
+                "userEnteredFormat": {
+                  "verticalAlignment": "TOP",
+                },
+              },
+              "fields": "userEnteredFormat.verticalAlignment",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 21,
+                "sheetId": 4242,
+                "startRowIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 180,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 3,
+                "sheetId": 4242,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 160,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 5,
+                "sheetId": 4242,
+                "startIndex": 4,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 160,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 8,
+                "sheetId": 4242,
+                "startIndex": 7,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 120,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 4,
+                "sheetId": 4242,
+                "startIndex": 3,
+              },
+            },
+          },
+          {
+            "updateDimensionProperties": {
+              "fields": "pixelSize",
+              "properties": {
+                "pixelSize": 120,
+              },
+              "range": {
+                "dimension": "COLUMNS",
+                "endIndex": 6,
+                "sheetId": 4242,
+                "startIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+  {
+    "args": [
+      {
+        "requests": [
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 13,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 5,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 1,
+                "endRowIndex": 21,
+                "sheetId": 4242,
+                "startColumnIndex": 0,
+                "startRowIndex": 13,
+              },
+            },
+          },
+          {
+            "mergeCells": {
+              "mergeType": "MERGE_ALL",
+              "range": {
+                "endColumnIndex": 2,
+                "endRowIndex": 21,
+                "sheetId": 4242,
+                "startColumnIndex": 1,
+                "startRowIndex": 5,
+              },
+            },
+          },
+        ],
+      },
+    ],
+    "kind": "batchUpdate",
+  },
+]
+`;

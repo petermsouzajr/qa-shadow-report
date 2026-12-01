@@ -74,6 +74,23 @@ describe('Extraction Functions', () => {
       expect(result).toEqual('cart');
     });
 
+    it('should extract the area from a Maestro flow path with Windows backslashes', async () => {
+      const result = await extractAreaFromFullFile(
+        'maestro\\mobile\\checkout\\saved-card.yaml',
+        ['mobile', 'ui', 'api']
+      );
+      expect(result).toEqual('checkout');
+    });
+
+    it('should not treat a backslash in a Cypress file name as a path separator', async () => {
+      const result = await extractAreaFromFullFile(
+        'cypress/e2e/cart/foo\\bar.spec.js',
+        ['ui']
+      );
+      expect(result).toEqual('cart');
+      expect(result).not.toEqual('cart/foo');
+    });
+
     it('should throw an error if fullFile is not a string', async () => {
       await expect(
         extractAreaFromFullFile(INVALID_TEST_DATA.nonString, TEST_TYPES.valid)
@@ -268,8 +285,29 @@ describe('Extraction Functions', () => {
 
     it('should throw a TypeError if the file name does not match the expected format', () => {
       expect(() => extractSpecFromFullFile(TEST_PATHS.noExtension)).toThrow(
-        'The file name format is unexpected. It should end with .spec.ts, .cy.js, .test.jsx, etc.'
+        'The file name format is unexpected. It should end with .spec.ts, .cy.js, .test.jsx, .yaml, etc.'
       );
+    });
+
+    it('should extract the spec name from a Maestro flow file', () => {
+      expect(
+        extractSpecFromFullFile('maestro/mobile/checkout/saved-card.yaml')
+      ).toEqual('saved-card');
+      expect(extractSpecFromFullFile('maestro/mobile/login.yml')).toEqual(
+        'login'
+      );
+    });
+
+    it('should extract the spec name from a Maestro flow path with Windows backslashes', () => {
+      expect(
+        extractSpecFromFullFile('maestro\\mobile\\checkout\\saved-card.yaml')
+      ).toEqual('saved-card');
+    });
+
+    it('should not treat a backslash in a Cypress file name as a separator', () => {
+      expect(
+        extractSpecFromFullFile('cypress/e2e/foo\\bar.spec.js')
+      ).toEqual('foo\\bar');
     });
 
     it('should handle paths with nested directories correctly', () => {

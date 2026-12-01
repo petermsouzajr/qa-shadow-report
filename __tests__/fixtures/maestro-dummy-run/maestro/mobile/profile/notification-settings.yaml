@@ -1,0 +1,19 @@
+appId: com.oog.health
+name: change notification settings
+---
+- runFlow:
+    file: ../../common/login.yaml
+- tapOn: "Profile"
+- tapOn: "Notifications"
+- assertVisible:
+    text: "Push notifications"
+    label: "[Profile][smoke][C6201] shows the push notification toggle"
+- tapOn:
+    text: "Medication reminders"
+    label: "[Profile][regression][C6202] turns on medication reminders"
+- tapOn:
+    text: "Allow reminders"
+    label: "[Profile][regression][C6203] accepts the system permission prompt"
+- assertVisible:
+    text: "Reminders on"
+    label: "[Profile][smoke][C6204] shows reminders enabled"

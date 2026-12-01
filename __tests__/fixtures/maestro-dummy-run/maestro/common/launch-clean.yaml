@@ -1,0 +1,7 @@
+appId: com.oog.health
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Welcome"
+    label: "[Onboarding][smoke][C9002] subflow label"

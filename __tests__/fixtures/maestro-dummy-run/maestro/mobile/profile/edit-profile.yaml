@@ -1,0 +1,14 @@
+appId: com.oog.health
+name: edit profile details
+tags:
+  - smoke
+properties:
+  team: Profile
+  caseId: C6100
+---
+- launchApp
+- tapOn: "Profile"
+- tapOn: "Edit profile"
+- inputText: "Sam R."
+- tapOn: "Save"
+- assertVisible: "Profile updated"

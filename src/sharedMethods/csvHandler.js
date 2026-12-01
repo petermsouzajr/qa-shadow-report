@@ -72,6 +72,7 @@ export const calculateDailySummaryMetrics = (testData) => {
     failed: 0,
     flaky: 0,
     skippedPending: 0,
+    notRun: 0,
     byType: {},
     byCategory: {},
     byTeam: {},
@@ -118,11 +119,13 @@ export const calculateDailySummaryMetrics = (testData) => {
     if (normalizedStatus === 'passed') counters.passed++;
     if (normalizedStatus === 'failed') counters.failed++;
     if (normalizedStatus === 'flaky') counters.flaky++;
-    // Flaky is counted on its own line, like Maestro "not run", not as skipped/pending.
+    if (normalizedStatus === 'not run') counters.notRun++;
+    // Flaky and Maestro "not run" each get their own line, not skipped/pending.
     if (
       normalizedStatus !== 'passed' &&
       normalizedStatus !== 'failed' &&
-      normalizedStatus !== 'flaky'
+      normalizedStatus !== 'flaky' &&
+      normalizedStatus !== 'not run'
     )
       counters.skippedPending++;
 
@@ -159,8 +162,8 @@ export const calculateDailySummaryMetrics = (testData) => {
       generateMetricValue(passed, total),
     ]
   );
-  // "flaky" (failed, then passed on retry) is only listed when present,
-  // so Cypress CSVs and Playwright runs without retries keep their exact layout.
+  // "flaky" and "not run" are only listed when present, so Cypress CSVs
+  // and Playwright runs without retries keep their exact layout.
   const overallMetricPairs = [
     [
       '# passed tests',
@@ -175,6 +178,14 @@ export const calculateDailySummaryMetrics = (testData) => {
         [
           '# flaky tests',
           `${counters.flaky} (${calculatePercentage(counters.flaky, counters.total)}%)`,
+        ],
+      ]
+      : []),
+    ...(counters.notRun > 0
+      ? [
+        [
+          '# not run tests',
+          `${counters.notRun} (${calculatePercentage(counters.notRun, counters.total)}%)`,
         ],
       ]
       : []),

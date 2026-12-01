@@ -1,0 +1,12 @@
+appId: com.oog.health
+name: log in with a saved account
+---
+- runFlow:
+    file: ../../common/launch-clean.yaml
+    label: "[Onboarding][smoke][C3010] launches a clean app"
+- assertVisible:
+    text: "Welcome back, Sam"
+    label: "[Onboarding][smoke][C3011] greets the returning user"
+- assertVisible:
+    text: "Use Face ID"
+    label: "[Onboarding][regression][C3012] offers biometric login"

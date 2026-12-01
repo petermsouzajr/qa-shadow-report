@@ -1,0 +1,26 @@
+appId: com.oog.health
+name: add a medication
+---
+- launchApp:
+    clearState: true
+- tapOn: "Add medication"
+- inputText: "Lisinopril"
+- assertVisible:
+    text: "Lisinopril 10 mg"
+    label: "[Medications][smoke][C4101] finds the medication by name"
+- tapOn: "Lisinopril 10 mg"
+- assertVisible:
+    text: "Dosage"
+    label: "[Medications][smoke][C4102] shows dosage options"
+- tapOn: "Once daily"
+- assertVisible:
+    text: "Possible interaction"
+    optional: true
+    label: "[Medications][regression][C4103] shows an interaction hint"
+- tapOn: "Save"
+- assertVisible:
+    text: "Lisinopril 10 mg - Once daily"
+    label: "[Medications][smoke][C4104] lists the new medication"
+- assertVisible:
+    text: "Reminder set"
+    label: "[Medications][regression][C4105] sets a default reminder"

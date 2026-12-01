@@ -184,6 +184,30 @@ describe('Google Sheets Style Construction', () => {
         blue: 0.49803922,
       });
     });
+
+    it('should color not run with the same rule and color as skipped', () => {
+      const skippedColor = { red: 1, green: 1, blue: 0.49803922 };
+      const skipped = createConditionalFormattingPayload(
+        mockSheetId,
+        mockFullDailyPayload,
+        'skipped'
+      );
+      const notRun = createConditionalFormattingPayload(
+        mockSheetId,
+        mockFullDailyPayload,
+        'not run'
+      );
+      const skippedRule = skipped.requests[0].addConditionalFormatRule.rule;
+      const notRunRule = notRun.requests[0].addConditionalFormatRule.rule;
+      const formula = skippedRule.booleanRule.condition.values[0].userEnteredValue;
+
+      expect(skippedRule.booleanRule.format.backgroundColor).toEqual(skippedColor);
+      expect(notRunRule).toEqual(skippedRule);
+      expect(formula).toContain('I6:I107="skipped"');
+      expect(formula).toContain('I6:I107="pending"');
+      expect(formula).toContain('I6:I107="not run"');
+      expect(formula).not.toContain('flaky');
+    });
   });
 
   describe('freezeRowsInSheet', () => {

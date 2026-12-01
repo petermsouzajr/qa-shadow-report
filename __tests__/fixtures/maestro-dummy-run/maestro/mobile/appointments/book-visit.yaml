@@ -1,0 +1,21 @@
+appId: com.oog.health
+name: book a video visit
+---
+- launchApp
+- tapOn: "Appointments"
+- tapOn: "Book a visit"
+- assertVisible:
+    text: "Choose a provider"
+    label: "[Appointments][smoke][C5101] shows available providers"
+- tapOn: "Dr. Rivera"
+- assertVisible:
+    text: "Select a time"
+    label: "[Appointments][smoke][C5102] shows open time slots"
+- tapOn: "9:30 AM"
+- tapOn: "Confirm visit"
+- assertVisible:
+    text: "Visit confirmed"
+    label: "[Appointments][smoke][C5103] confirms the visit"
+- assertVisible:
+    text: "Added to calendar"
+    label: "[Appointments][regression][C5104] offers to add the visit to the calendar"
