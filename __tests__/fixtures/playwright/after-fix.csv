@@ -1,0 +1,34 @@
+"","","","","","","","","","","",""
+"# ui tests passed","8 of 14 - (57%)","# regression tests passed","4 of 4 - (100%)","# platform tests passed","4 of 4 - (100%)","","# passed tests","8 (57%)","","",""
+"","","# smoke tests passed","2 of 2 - (100%)","# billing tests passed","2 of 2 - (100%)","","# failed tests","2 (14%)","","",""
+"","","","","","","","# flaky tests","2 (14%)","","",""
+"","","","","","","","# skipped/pending tests","2 (14%)","","",""
+"","","","","","","","# total tests","14","","",""
+"","","","","","","","","","","",""
+"browser","spec","test name","type","category","team","priority","status","state","manual case","error","speed"
+"desktop","embed","fails at file level","ui","","","","","failed","","Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true","'0:0:8"
+"desktop","embed","one describe deep passes in one describe","ui","","","","","passed","","","'0:0:0"
+"desktop","embed","outer suite inner suite flaky in nested describe","ui","","","","","flaky","","Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true","'0:0:7"
+"desktop","embed","outer suite inner suite passes in nested describe","ui","regression","platform","","","passed","","","'0:0:0"
+"desktop","embed","outer suite inner suite skipped in nested describe","ui","","","","","skipped","","","'0:0:0"
+"desktop","embed","passes at file level","ui","smoke","billing","","","passed","","","'0:0:4"
+"desktop","embed","passes at file level with native tags","ui","regression","platform","","","passed","","","'0:0:4"
+"mobile","embed","fails at file level","ui","","","","","failed","","Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true","'0:0:8"
+"mobile","embed","one describe deep passes in one describe","ui","","","","","passed","","","'0:0:1"
+"mobile","embed","outer suite inner suite flaky in nested describe","ui","","","","","flaky","","Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: false
+Received: true","'0:0:6"
+"mobile","embed","outer suite inner suite passes in nested describe","ui","regression","platform","","","passed","","","'0:0:0"
+"mobile","embed","outer suite inner suite skipped in nested describe","ui","","","","","skipped","","","'0:0:1"
+"mobile","embed","passes at file level","ui","smoke","billing","","","passed","","","'0:0:4"
+"mobile","embed","passes at file level with native tags","ui","regression","platform","","","passed","","","'0:0:4"
