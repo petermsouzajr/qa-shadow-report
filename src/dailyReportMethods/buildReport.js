@@ -1,4 +1,5 @@
 import { formatDuration } from '../sharedMethods/dateFormatting.js';
+import { stripAnsi } from '../utils/stripAnsi.js';
 import * as dataExtraction from './extraction/dataExtractionUtilities.js';
 import { enforceMaxLength } from './utilities/cellMaxLength.js';
 import * as constants from '../../constants.js';
@@ -42,7 +43,7 @@ export const constructReportPayloadEntry = async (result, test, playwright) => {
       test.fullTitle
     );
 
-    const errorMessage = playwright ? test.err : test.err?.message;
+    const errorMessage = stripAnsi(playwright ? test.err : test.err?.message);
 
     const payloadEntry = {
       area,

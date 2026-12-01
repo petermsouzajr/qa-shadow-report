@@ -146,6 +146,36 @@ describe('processTestSuites', () => {
         'Level 3 Suite Level 3 Test',
       ]);
     });
+
+    it('should process root-level tests and nested suites together', async () => {
+      const rootTest = createTestResult('File Level Test', 'failed');
+      rootTest.fullTitle = 'File Level Test';
+      rootTest.err = 'file-level failed';
+
+      const nestedTest = createTestResult('Nested Test', 'passed');
+      nestedTest.fullTitle = 'Inner Nested Test';
+
+      const innerSuite = createTestSuite(
+        [nestedTest],
+        [],
+        'test/path/to/file.spec.js'
+      );
+      const rootSuite = createTestSuite(
+        [rootTest],
+        [innerSuite],
+        'test/path/to/file.spec.js'
+      );
+
+      const payloadEntries = await processTestSuites([rootSuite], false);
+
+      expect(payloadEntries).toHaveLength(2);
+      expect(payloadEntries.map((entry) => entry.testName)).toEqual([
+        'File Level Test',
+        'Inner Nested Test',
+      ]);
+      expect(payloadEntries[0].state).toBe('failed');
+      expect(payloadEntries[1].state).toBe('passed');
+    });
   });
 
   // Edge Cases
@@ -220,7 +250,7 @@ describe('processTestSuites', () => {
 
   // Error Handling
   describe('Error Handling', () => {
-    it('should handle malformed test data', async () => {
+    it('should treat a suite with no tests and no nested suites as empty', async () => {
       const malformedSuite = {
         tests: null,
         suites: undefined,
@@ -228,7 +258,8 @@ describe('processTestSuites', () => {
       };
 
       const results = [malformedSuite];
-      await expect(processTestSuites(results, false)).rejects.toThrow();
+      const payloadEntries = await processTestSuites(results, false);
+      expect(payloadEntries).toHaveLength(0);
     });
   });
 

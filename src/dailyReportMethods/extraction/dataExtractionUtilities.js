@@ -30,6 +30,62 @@ export const extractAreaFromFullFile = async (fullFile, testTypesAvailable) => {
   return area;
 };
 
+
+/**
+ * Returns native Playwright tags from a converted test, with a leading '@' removed.
+ * @param {Object} test - The test object, which may include a tags array.
+ * @returns {Array<string>} Normalized tag names.
+ */
+const nativeTagsFromTest = (test) => {
+  if (!test || !Array.isArray(test.tags)) {
+    return [];
+  }
+  return test.tags
+    .filter((tag) => typeof tag === 'string' && tag.trim() !== '')
+    .map((tag) => tag.replace(/^@/, ''));
+};
+
+/**
+ * Finds the first configured name that matches a tag, case-insensitive.
+ * @param {string} tag - A normalized tag (no leading '@').
+ * @param {Array<string>} names - Configured team or category names.
+ * @returns {string|undefined} The configured name, or undefined if none match.
+ */
+const findConfiguredName = (tag, names) =>
+  names.find((name) => name.toLowerCase() === tag.toLowerCase());
+
+/**
+ * Joins extracted tag values. A single value is unchanged (no extra comma or
+ * space) so existing one-tag reports stay byte-identical. Multiple values use
+ * the same comma join already used for categories.
+ * @param {Array<string>} values - Unique tag values in order of appearance.
+ * @returns {string} The joined cell value, or an empty string.
+ */
+const joinExtractedTags = (values) => values.join(',');
+
+/**
+ * Appends values that have not already been seen, compared case-insensitively.
+ * The first spelling encountered is kept.
+ * @param {Array<string>} values - Existing values in order.
+ * @param {Array<string>} incoming - Candidates to append.
+ * @returns {Array<string>} The combined unique list.
+ */
+const appendUniqueTags = (values, incoming) => {
+  const result = [...values];
+  const seen = new Set(values.map((value) => value.toLowerCase()));
+  for (const value of incoming) {
+    if (typeof value !== 'string' || value.trim() === '') {
+      continue;
+    }
+    const key = value.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(value);
+    }
+  }
+  return result;
+};
+
 /**
  * Extracts the category from the test title based on available purpose types.
  *
@@ -56,18 +112,29 @@ export const extractCategoryFromTest = (test, testCategoriesAvailable) => {
   }
 
   const categoryMatches = test.fullTitle.match(/\[(\w+)\]/g);
-  const categories = [];
+  let categories = [];
 
   if (categoryMatches) {
     for (const match of categoryMatches) {
       const extractedCategory = match.replace(/[[\]]/g, '');
       if (testCategoriesAvailable.includes(extractedCategory)) {
-        categories.push(extractedCategory);
+        categories = appendUniqueTags(categories, [extractedCategory]);
       }
     }
   }
 
-  return categories.join(',');
+  // Native Playwright tags ({ tag: ['@smoke'] }) are stored on test.tags.
+  // Title tags come first (describe, then test); new native tags are appended.
+  const nativeCategories = [];
+  for (const tag of nativeTagsFromTest(test)) {
+    const configured = findConfiguredName(tag, testCategoriesAvailable);
+    if (configured) {
+      nativeCategories.push(configured);
+    }
+  }
+  categories = appendUniqueTags(categories, nativeCategories);
+
+  return joinExtractedTags(categories);
 };
 
 /**
@@ -130,14 +197,36 @@ export const extractTeamNameFromTest = (test, allTeamNames) => {
     throw new TypeError('The "allTeamNames" must be an array of strings.');
   }
 
-  // Create a regex pattern that matches any of the team names enclosed in brackets, case insensitive
-  const teamNamesPattern = `\\[(${allTeamNames
+  if (allTeamNames.length === 0) {
+    return '';
+  }
+
+  // Longer names first so "[team-1]" is not captured as "team".
+  const namesByLength = [...allTeamNames].sort(
+    (a, b) => b.length - a.length
+  );
+  const teamNamesPattern = `\\[(${namesByLength
     .map((name) => escapeRegExp(name))
     .join('|')})\\]`;
-  const teamNameRegex = new RegExp(teamNamesPattern, 'i');
+  const teamNameRegex = new RegExp(teamNamesPattern, 'gi');
 
-  const teamNameMatch = test.fullTitle.match(teamNameRegex);
-  return teamNameMatch ? teamNameMatch[1] : '';
+  let teams = [];
+  for (const match of test.fullTitle.matchAll(teamNameRegex)) {
+    teams = appendUniqueTags(teams, [match[1]]);
+  }
+
+  // Native Playwright tags are included too; title matches keep their
+  // earlier position when the same team appears in both places.
+  const nativeTeams = [];
+  for (const tag of nativeTagsFromTest(test)) {
+    const configured = findConfiguredName(tag, allTeamNames);
+    if (configured) {
+      nativeTeams.push(configured);
+    }
+  }
+  teams = appendUniqueTags(teams, nativeTeams);
+
+  return joinExtractedTags(teams);
 };
 
 /**

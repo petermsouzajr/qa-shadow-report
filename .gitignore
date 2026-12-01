@@ -7,3 +7,15 @@ playwrightTestResults.json
 jestTestResults.json
 coverage
 docs
+
+# Allow the Playwright repro's config (the root pattern ignores this filename).
+!playwright-repro/shadowReportConfig.js
+
+# Local output from re-running the Playwright repro; keep the saved fixtures.
+playwright-repro/node_modules/
+playwright-repro/downloads/*
+!playwright-repro/downloads/before-unfixed-2.1.9.csv
+!playwright-repro/downloads/after-fix.csv
+playwright-repro/test-results/*
+!playwright-repro/test-results/output.json
+*.tgz

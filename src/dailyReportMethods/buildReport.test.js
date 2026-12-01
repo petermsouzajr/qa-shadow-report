@@ -129,6 +129,34 @@ describe('Daily Report Methods', () => {
           expect(result.error).toBe(errorMessage);
         });
 
+        it('should strip ANSI color codes from error messages', async () => {
+          const rawError =
+            'Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m';
+          const params = createTestParams(
+            {
+              fullFile: 'path/to/test.spec.js',
+              state: 'failed',
+            },
+            {
+              fullTitle: 'Test Suite Test Case',
+              duration: 1000,
+              projectName: 'Project A',
+              err: isPlaywright ? rawError : { message: rawError },
+              state: 'failed',
+            },
+            isPlaywright
+          );
+
+          const result = await constructReportPayloadEntry(
+            params.result,
+            params.test,
+            params.playwright
+          );
+
+          expect(result.error).toBe('Error: expect(received).toBe(expected)');
+          expect(result.error).not.toMatch(/\u001b/);
+        });
+
         it('should handle test timeouts', async () => {
           const params = createTestParams(
             {

@@ -278,5 +278,81 @@ describe('CSV Handler', () => {
       expect(result[4].length).toBe(12); // Fourth metrics row
       expect(result[5].length).toBe(12); // Final empty row
     });
+
+    it('should count flaky tests separately and not include them in skipped/pending', () => {
+      const testData = [
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'passed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'failed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'flaky', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'skipped', '', '', ''],
+      ];
+
+      const result = calculateDailySummaryMetrics(testData);
+
+      expect(result[1][7]).toBe('# passed tests');
+      expect(result[1][8]).toBe('1 (25%)');
+      expect(result[2][7]).toBe('# failed tests');
+      expect(result[2][8]).toBe('1 (25%)');
+      expect(result[3][7]).toBe('# flaky tests');
+      expect(result[3][8]).toBe('1 (25%)');
+      expect(result[4][7]).toBe('# skipped/pending tests');
+      expect(result[4][8]).toBe('1 (25%)');
+      expect(result[5][7]).toBe('# total tests');
+      expect(result[5][8]).toBe('4');
+    });
+
+    it('should omit the flaky metric when there are no flaky tests', () => {
+      const testData = [
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'passed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'failed', '', '', ''],
+      ];
+
+      const result = calculateDailySummaryMetrics(testData);
+
+      const labels = result.map((row) => row[7]);
+      expect(labels).not.toContain('# flaky tests');
+      expect(result[1][7]).toBe('# passed tests');
+      expect(result[2][7]).toBe('# failed tests');
+      expect(result[3][7]).toBe('# skipped/pending tests');
+      expect(result[4][7]).toBe('# total tests');
+    });
+
+    it('should count a multi-team, multi-category row under each value without double-counting the overall total', () => {
+      const testData = [
+        [
+          '',
+          '',
+          '',
+          'ui, api',
+          'smoke,regression',
+          'billing,platform',
+          '',
+          '',
+          'passed',
+          '',
+          '',
+          '',
+        ],
+      ];
+
+      const result = calculateDailySummaryMetrics(testData);
+      const labelValue = (label) => {
+        for (const row of result) {
+          const index = row.indexOf(label);
+          if (index !== -1) return row[index + 1];
+        }
+        return undefined;
+      };
+
+      expect(labelValue('# ui tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# api tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# smoke tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# regression tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# billing tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# platform tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# passed tests')).toBe('1 (100%)');
+      expect(labelValue('# total tests')).toBe('1');
+      expect(labelValue('# billing,platform tests passed')).toBeUndefined();
+    });
   });
 });
