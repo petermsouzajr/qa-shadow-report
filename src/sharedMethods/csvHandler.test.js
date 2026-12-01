@@ -316,5 +316,43 @@ describe('CSV Handler', () => {
       expect(result[3][7]).toBe('# skipped/pending tests');
       expect(result[4][7]).toBe('# total tests');
     });
+
+    it('should count a multi-team, multi-category row under each value without double-counting the overall total', () => {
+      const testData = [
+        [
+          '',
+          '',
+          '',
+          'ui, api',
+          'smoke,regression',
+          'billing,platform',
+          '',
+          '',
+          'passed',
+          '',
+          '',
+          '',
+        ],
+      ];
+
+      const result = calculateDailySummaryMetrics(testData);
+      const labelValue = (label) => {
+        for (const row of result) {
+          const index = row.indexOf(label);
+          if (index !== -1) return row[index + 1];
+        }
+        return undefined;
+      };
+
+      expect(labelValue('# ui tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# api tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# smoke tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# regression tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# billing tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# platform tests passed')).toBe('1 of 1 - (100%)');
+      expect(labelValue('# passed tests')).toBe('1 (100%)');
+      expect(labelValue('# total tests')).toBe('1');
+      expect(labelValue('# billing,platform tests passed')).toBeUndefined();
+    });
   });
 });

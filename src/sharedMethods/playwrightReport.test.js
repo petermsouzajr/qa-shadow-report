@@ -29,19 +29,19 @@ describe("Playwright repro fixture", () => {
     global.shadowConfigDetails = {};
   });
 
-  it("reports all 14 results with failures, flaky tests, tags, and clean errors", async () => {
+  it("reports all 16 results with failures, flaky tests, tags, and clean errors", async () => {
     const dataSet = JSON.parse(readFileSync(fixturePath, "utf8"));
     const testPayload = transformPlaywrightToFriendlyFormat(dataSet.suites);
     const entries = await processTestSuites(testPayload, true);
 
-    expect(entries).toHaveLength(14);
+    expect(entries).toHaveLength(16);
 
     const byState = entries.reduce((acc, row) => {
       acc[row.state] = (acc[row.state] || 0) + 1;
       return acc;
     }, {});
     expect(byState).toEqual({
-      passed: 8,
+      passed: 10,
       failed: 2,
       flaky: 2,
       skipped: 2,
@@ -71,6 +71,17 @@ describe("Playwright repro fixture", () => {
     );
     expect(fileLevelSmoke).toHaveLength(2);
 
+    const bothTagged = entries.filter((row) =>
+      row.testName.includes("covers both owners"),
+    );
+    expect(bothTagged).toHaveLength(2);
+    expect(bothTagged.every((row) => row.team === "billing,platform")).toBe(
+      true,
+    );
+    expect(
+      bothTagged.every((row) => row.category === "smoke,regression"),
+    ).toBe(true);
+
     failures.forEach((row) => {
       expect(row.error).toBeTruthy();
       expect(row.error).not.toMatch(/\u001b/);
@@ -97,15 +108,28 @@ describe("Playwright repro fixture", () => {
       entry.speed,
     ]);
     const summary = calculateDailySummaryMetrics(body);
+    const labelValue = (label) => {
+      for (const row of summary) {
+        const index = row.indexOf(label);
+        if (index !== -1) return row[index + 1];
+      }
+      return undefined;
+    };
+
     expect(summary[1][7]).toBe("# passed tests");
-    expect(summary[1][8]).toBe("8 (57%)");
+    expect(summary[1][8]).toBe("10 (63%)");
     expect(summary[2][7]).toBe("# failed tests");
-    expect(summary[2][8]).toBe("2 (14%)");
+    expect(summary[2][8]).toBe("2 (13%)");
     expect(summary[3][7]).toBe("# flaky tests");
-    expect(summary[3][8]).toBe("2 (14%)");
+    expect(summary[3][8]).toBe("2 (13%)");
     expect(summary[4][7]).toBe("# skipped/pending tests");
-    expect(summary[4][8]).toBe("2 (14%)");
+    expect(summary[4][8]).toBe("2 (13%)");
     expect(summary[5][7]).toBe("# total tests");
-    expect(summary[5][8]).toBe("14");
+    expect(summary[5][8]).toBe("16");
+    expect(labelValue("# billing tests passed")).toBe("4 of 4 - (100%)");
+    expect(labelValue("# platform tests passed")).toBe("6 of 6 - (100%)");
+    expect(labelValue("# smoke tests passed")).toBe("4 of 4 - (100%)");
+    expect(labelValue("# regression tests passed")).toBe("6 of 6 - (100%)");
+    expect(labelValue("# billing,platform tests passed")).toBeUndefined();
   });
 });

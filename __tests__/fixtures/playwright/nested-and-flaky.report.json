@@ -144,12 +144,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4,
+                  "duration": 6,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T02:11:59.698Z",
+                  "startTime": "2026-12-01T02:33:18.024Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -167,12 +167,12 @@
                   "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4,
+                  "duration": 5,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T02:12:01.196Z",
+                  "startTime": "2026-12-01T02:33:19.565Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -201,7 +201,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "failed",
-                  "duration": 2,
+                  "duration": 3,
                   "error": {
                     "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
                     "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at /workspace/pw-repro/tests/ui/embed.spec.js:9:16",
@@ -225,7 +225,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T02:11:59.736Z",
+                  "startTime": "2026-12-01T02:33:18.086Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -268,7 +268,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 1,
-                  "startTime": "2026-12-01T02:12:00.069Z",
+                  "startTime": "2026-12-01T02:33:18.416Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -297,7 +297,7 @@
                   "workerIndex": 4,
                   "parallelIndex": 0,
                   "status": "failed",
-                  "duration": 2,
+                  "duration": 4,
                   "error": {
                     "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
                     "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at /workspace/pw-repro/tests/ui/embed.spec.js:9:16",
@@ -321,7 +321,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T02:12:01.236Z",
+                  "startTime": "2026-12-01T02:33:19.611Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -364,7 +364,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 1,
-                  "startTime": "2026-12-01T02:12:01.553Z",
+                  "startTime": "2026-12-01T02:33:19.947Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -412,7 +412,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T02:12:00.432Z",
+                  "startTime": "2026-12-01T02:33:18.775Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -435,7 +435,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T02:12:01.912Z",
+                  "startTime": "2026-12-01T02:33:20.312Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -477,7 +477,7 @@
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-01T02:12:00.468Z",
+                      "startTime": "2026-12-01T02:33:18.813Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -500,7 +500,7 @@
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-01T02:12:01.947Z",
+                      "startTime": "2026-12-01T02:33:20.351Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -549,7 +549,7 @@
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-01T02:12:00.483Z",
+                          "startTime": "2026-12-01T02:33:18.828Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -572,7 +572,7 @@
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-01T02:12:01.962Z",
+                          "startTime": "2026-12-01T02:33:20.366Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -625,7 +625,7 @@
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-01T02:12:00.490Z",
+                          "startTime": "2026-12-01T02:33:18.836Z",
                           "annotations": [],
                           "attachments": [
                             {
@@ -649,7 +649,7 @@
                           "stdout": [],
                           "stderr": [],
                           "retry": 1,
-                          "startTime": "2026-12-01T02:12:00.806Z",
+                          "startTime": "2026-12-01T02:33:19.177Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -667,7 +667,7 @@
                           "workerIndex": 6,
                           "parallelIndex": 0,
                           "status": "failed",
-                          "duration": 2,
+                          "duration": 3,
                           "error": {
                             "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m",
                             "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mfalse\u001b[39m\nReceived: \u001b[31mtrue\u001b[39m\n    at /workspace/pw-repro/tests/ui/embed.spec.js:35:22",
@@ -691,7 +691,7 @@
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-01T02:12:01.969Z",
+                          "startTime": "2026-12-01T02:33:20.373Z",
                           "annotations": [],
                           "attachments": [
                             {
@@ -715,7 +715,7 @@
                           "stdout": [],
                           "stderr": [],
                           "retry": 1,
-                          "startTime": "2026-12-01T02:12:02.291Z",
+                          "startTime": "2026-12-01T02:33:20.715Z",
                           "annotations": [],
                           "attachments": []
                         }
@@ -758,7 +758,7 @@
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-01T02:12:00.848Z",
+                          "startTime": "2026-12-01T02:33:19.216Z",
                           "annotations": [
                             {
                               "type": "skip",
@@ -794,12 +794,12 @@
                           "workerIndex": 7,
                           "parallelIndex": 0,
                           "status": "skipped",
-                          "duration": 1,
+                          "duration": 0,
                           "errors": [],
                           "stdout": [],
                           "stderr": [],
                           "retry": 0,
-                          "startTime": "2026-12-01T02:12:02.330Z",
+                          "startTime": "2026-12-01T02:33:20.754Z",
                           "annotations": [
                             {
                               "type": "skip",
@@ -824,15 +824,80 @@
               ]
             }
           ]
+        },
+        {
+          "title": "shared work [billing] [smoke]",
+          "file": "ui/embed.spec.js",
+          "line": 47,
+          "column": 6,
+          "specs": [
+            {
+              "title": "covers both owners [platform] [regression]",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T02:33:19.232Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T02:33:20.769Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "aa84a983f8baefcffa6d-28490166c10fb6ac79ef",
+              "file": "ui/embed.spec.js",
+              "line": 48,
+              "column": 3
+            }
+          ]
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-01T02:11:59.370Z",
-    "duration": 2994.4610000000002,
-    "expected": 8,
+    "startTime": "2026-12-01T02:33:17.646Z",
+    "duration": 3145.159,
+    "expected": 10,
     "skipped": 2,
     "unexpected": 2,
     "flaky": 2

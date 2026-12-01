@@ -77,12 +77,33 @@ export const calculateDailySummaryMetrics = (testData) => {
     byTeam: {},
   };
 
+  // Split "billing,platform" or "ui, mobile" so a row with two teams or
+  // types is counted under each one. Overall passed/failed/total still
+  // count the row once.
+  const splitMultiValueCell = (value) => {
+    if (!value) return [];
+    const unique = [];
+    const seen = new Set();
+    for (const part of String(value)
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item !== '')) {
+      const key = part.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(part);
+      }
+    }
+    return unique;
+  };
+
   // Helper to update counters for a given key and map
   const updateCounter = (key, map, status) => {
-    if (!key) return; // Skip empty/blank keys
-    if (!map[key]) map[key] = { passed: 0, total: 0 };
-    map[key].total++;
-    if (status.toLowerCase() === 'passed') map[key].passed++;
+    for (const part of splitMultiValueCell(key)) {
+      if (!map[part]) map[part] = { passed: 0, total: 0 };
+      map[part].total++;
+      if (status.toLowerCase() === 'passed') map[part].passed++;
+    }
   };
 
   // Process each test entry

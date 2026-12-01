@@ -55,6 +55,38 @@ const findConfiguredName = (tag, names) =>
   names.find((name) => name.toLowerCase() === tag.toLowerCase());
 
 /**
+ * Joins extracted tag values. A single value is unchanged (no extra comma or
+ * space) so existing one-tag reports stay byte-identical. Multiple values use
+ * the same comma join already used for categories.
+ * @param {Array<string>} values - Unique tag values in order of appearance.
+ * @returns {string} The joined cell value, or an empty string.
+ */
+const joinExtractedTags = (values) => values.join(',');
+
+/**
+ * Appends values that have not already been seen, compared case-insensitively.
+ * The first spelling encountered is kept.
+ * @param {Array<string>} values - Existing values in order.
+ * @param {Array<string>} incoming - Candidates to append.
+ * @returns {Array<string>} The combined unique list.
+ */
+const appendUniqueTags = (values, incoming) => {
+  const result = [...values];
+  const seen = new Set(values.map((value) => value.toLowerCase()));
+  for (const value of incoming) {
+    if (typeof value !== 'string' || value.trim() === '') {
+      continue;
+    }
+    const key = value.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(value);
+    }
+  }
+  return result;
+};
+
+/**
  * Extracts the category from the test title based on available purpose types.
  *
  * @param {Object} test - An object with title and fullTitle properties representing the test.
@@ -80,26 +112,29 @@ export const extractCategoryFromTest = (test, testCategoriesAvailable) => {
   }
 
   const categoryMatches = test.fullTitle.match(/\[(\w+)\]/g);
-  const categories = [];
+  let categories = [];
 
   if (categoryMatches) {
     for (const match of categoryMatches) {
       const extractedCategory = match.replace(/[[\]]/g, '');
       if (testCategoriesAvailable.includes(extractedCategory)) {
-        categories.push(extractedCategory);
+        categories = appendUniqueTags(categories, [extractedCategory]);
       }
     }
   }
 
   // Native Playwright tags ({ tag: ['@smoke'] }) are stored on test.tags.
+  // Title tags come first (describe, then test); new native tags are appended.
+  const nativeCategories = [];
   for (const tag of nativeTagsFromTest(test)) {
     const configured = findConfiguredName(tag, testCategoriesAvailable);
-    if (configured && !categories.includes(configured)) {
-      categories.push(configured);
+    if (configured) {
+      nativeCategories.push(configured);
     }
   }
+  categories = appendUniqueTags(categories, nativeCategories);
 
-  return categories.join(',');
+  return joinExtractedTags(categories);
 };
 
 /**
@@ -162,28 +197,36 @@ export const extractTeamNameFromTest = (test, allTeamNames) => {
     throw new TypeError('The "allTeamNames" must be an array of strings.');
   }
 
-  // Create a regex pattern that matches any of the team names enclosed in brackets, case insensitive
-  const teamNamesPattern = `\\[(${allTeamNames
-    .map((name) => escapeRegExp(name))
-    .join('|')})\\]`;
-  const teamNameRegex = new RegExp(teamNamesPattern, 'i');
-
-  const teamNameMatch = test.fullTitle.match(teamNameRegex);
-  if (teamNameMatch) {
-    return teamNameMatch[1];
+  if (allTeamNames.length === 0) {
+    return '';
   }
 
-  // Fall back to native Playwright tags when the title has no [team] marker.
-  // If both the describe title and the test title have a team, the first
-  // title match still wins (existing behavior).
+  // Longer names first so "[team-1]" is not captured as "team".
+  const namesByLength = [...allTeamNames].sort(
+    (a, b) => b.length - a.length
+  );
+  const teamNamesPattern = `\\[(${namesByLength
+    .map((name) => escapeRegExp(name))
+    .join('|')})\\]`;
+  const teamNameRegex = new RegExp(teamNamesPattern, 'gi');
+
+  let teams = [];
+  for (const match of test.fullTitle.matchAll(teamNameRegex)) {
+    teams = appendUniqueTags(teams, [match[1]]);
+  }
+
+  // Native Playwright tags are included too; title matches keep their
+  // earlier position when the same team appears in both places.
+  const nativeTeams = [];
   for (const tag of nativeTagsFromTest(test)) {
     const configured = findConfiguredName(tag, allTeamNames);
     if (configured) {
-      return configured;
+      nativeTeams.push(configured);
     }
   }
+  teams = appendUniqueTags(teams, nativeTeams);
 
-  return '';
+  return joinExtractedTags(teams);
 };
 
 /**

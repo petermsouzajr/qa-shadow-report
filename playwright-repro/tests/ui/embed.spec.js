@@ -42,3 +42,10 @@ test.describe('outer suite', () => {
     });
   });
 });
+
+// Describe and test both carry tags; both team and category values must appear.
+test.describe('shared work [billing] [smoke]', () => {
+  test('covers both owners [platform] [regression]', async () => {
+    expect(1).toBe(1);
+  });
+});
