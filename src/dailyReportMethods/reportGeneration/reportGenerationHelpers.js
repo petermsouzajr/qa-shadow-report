@@ -4,6 +4,11 @@ import {
   TEST_CATEGORIES_AVAILABLE,
   TEST_TYPES_AVAILABLE,
 } from '../../../constants.js';
+import {
+  cellHasExactToken,
+  countExactTokenAndStateFormula,
+  countExactTokenFormula,
+} from './sheetFormulaMatching.js';
 
 /**
  * Generates placeholder entries for report construction.
@@ -182,7 +187,7 @@ export const generateReport = (types, payload, searchIndex, isTeam = false) => {
       (item) =>
         item[searchIndex] &&
         typeof item[searchIndex] === 'string' &&
-        item[searchIndex].includes(type)
+        cellHasExactToken(item[searchIndex], type)
     ).length;
 
     if (typeOccurrences > 0) {
@@ -263,9 +268,21 @@ export const buildFormulas = (
     );
   }
 
+  const subjectRange = `${subjectColumn}${headerRowIndex}:${subjectColumn}${totalNumberOfRows}`;
+  const stateRange = `${stateColumn}${headerRowIndex}:${stateColumn}${totalNumberOfRows}`;
+  const tokenCount = countExactTokenFormula(subjectRange, type);
+  const passedTokenCount = countExactTokenAndStateFormula(
+    subjectRange,
+    type,
+    stateRange,
+    'passed'
+  );
+
   // Function to replace placeholders with actual values
   const fillTemplate = (template) =>
     template
+      .replace(/{passedTokenCount}/g, passedTokenCount)
+      .replace(/{tokenCount}/g, tokenCount)
       .replace(/{type}/g, type)
       .replace(/{headerRowIndex}/g, headerRowIndex)
       .replace(/{totalNumberOfRows}/g, totalNumberOfRows)
