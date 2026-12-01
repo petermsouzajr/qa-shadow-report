@@ -281,5 +281,182 @@ describe('Payload Conversion', () => {
         err: 'Error 1', // Should take the first error message
       });
     });
+
+    it('should keep file-level tests and tests inside nested describes', () => {
+      const mockPlaywrightReport = [
+        {
+          title: 'ui/embed.spec.js',
+          file: 'ui/embed.spec.js',
+          specs: [
+            {
+              title: 'file level test',
+              tags: [],
+              tests: [
+                {
+                  id: 'file1',
+                  status: 'unexpected',
+                  projectName: 'desktop',
+                  results: [
+                    { duration: 10, error: { message: 'file-level failed' } },
+                  ],
+                  annotations: [],
+                },
+              ],
+            },
+          ],
+          suites: [
+            {
+              title: 'outer suite',
+              file: 'ui/embed.spec.js',
+              specs: [],
+              suites: [
+                {
+                  title: 'inner suite',
+                  file: 'ui/embed.spec.js',
+                  specs: [
+                    {
+                      title: 'nested test',
+                      tags: [],
+                      tests: [
+                        {
+                          id: 'nested1',
+                          status: 'expected',
+                          projectName: 'desktop',
+                          results: [{ duration: 20 }],
+                          annotations: [],
+                        },
+                      ],
+                    },
+                  ],
+                  suites: [],
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      const result = transformPlaywrightToFriendlyFormat(mockPlaywrightReport);
+      const fileLevel = result[0].tests;
+      const nested = result[0].suites[0].suites[0].tests;
+
+      expect(fileLevel).toHaveLength(1);
+      expect(fileLevel[0]).toMatchObject({
+        title: 'file level test',
+        fullTitle: 'file level test',
+        state: 'failed',
+        fail: true,
+        err: 'file-level failed',
+        projectName: 'desktop',
+      });
+      expect(nested).toHaveLength(1);
+      expect(nested[0]).toMatchObject({
+        title: 'nested test',
+        fullTitle: 'outer suite inner suite nested test',
+        state: 'passed',
+        pass: true,
+        duration: 20,
+      });
+    });
+
+    it('should mark a flaky Playwright test as flaky, not skipped or pending', () => {
+      const mockPlaywrightReport = [
+        {
+          title: 'Feature',
+          file: 'test.spec.js',
+          suites: [],
+          specs: [
+            {
+              title: 'sometimes fails',
+              tests: [
+                {
+                  id: 'flaky1',
+                  status: 'flaky',
+                  projectName: 'chromium',
+                  results: [
+                    { duration: 50, error: { message: 'first try failed' } },
+                    { duration: 40 },
+                  ],
+                  annotations: [],
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      const result = transformPlaywrightToFriendlyFormat(mockPlaywrightReport);
+      expect(result[0].tests[0]).toMatchObject({
+        title: 'sometimes fails',
+        state: 'flaky',
+        pass: false,
+        fail: false,
+        pending: false,
+        skipped: false,
+        duration: 90,
+        err: 'first try failed',
+      });
+    });
+
+    it('should pass native Playwright tags through to the converted test', () => {
+      const mockPlaywrightReport = [
+        {
+          title: 'test.spec.js',
+          file: 'test.spec.js',
+          specs: [
+            {
+              title: 'tagged test',
+              tags: ['@smoke', 'billing'],
+              tests: [
+                {
+                  id: 'tag1',
+                  status: 'expected',
+                  projectName: 'desktop',
+                  results: [{ duration: 5 }],
+                  annotations: [],
+                },
+              ],
+            },
+          ],
+          suites: [],
+        },
+      ];
+
+      const result = transformPlaywrightToFriendlyFormat(mockPlaywrightReport);
+      expect(result[0].tests[0].tags).toEqual(['smoke', 'billing']);
+    });
+
+    it('should not throw when annotations or results are missing', () => {
+      const mockPlaywrightReport = [
+        {
+          title: 'Feature',
+          file: 'test.spec.js',
+          specs: [
+            {
+              title: 'bare test',
+              tests: [
+                {
+                  id: 'bare1',
+                  status: 'skipped',
+                  projectName: 'desktop',
+                },
+              ],
+            },
+          ],
+          suites: [],
+        },
+      ];
+
+      const result = transformPlaywrightToFriendlyFormat(mockPlaywrightReport);
+      expect(result[0].tests[0]).toMatchObject({
+        state: 'skipped',
+        pending: true,
+        skipped: true,
+        timedOut: false,
+        duration: 0,
+        err: '',
+        tags: [],
+      });
+    });
   });
 });

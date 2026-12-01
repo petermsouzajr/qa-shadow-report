@@ -202,6 +202,38 @@ describe('Extraction Functions', () => {
       );
       expect(result).toEqual('');
     });
+
+    it('should extract categories from native Playwright tags', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'a tagged test', tags: ['@smoke', 'regression'] },
+        ['smoke', 'regression', 'sanity']
+      );
+      expect(result).toEqual('smoke,regression');
+    });
+
+    it('should combine title bracket categories with native Playwright tags', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'a test [smoke]', tags: ['regression'] },
+        ['smoke', 'regression']
+      );
+      expect(result).toEqual('smoke,regression');
+    });
+
+    it('should keep categories from both a describe title and the test title', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'shared work [smoke] covers both [regression]' },
+        ['smoke', 'regression']
+      );
+      expect(result).toEqual('smoke,regression');
+    });
+
+    it('should ignore native tags that are not in the configured category list', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'a tagged test', tags: ['@unknown', 'not-a-category'] },
+        ['smoke', 'regression']
+      );
+      expect(result).toEqual('');
+    });
   });
 
   describe('extractSpecFromFullFile', () => {
@@ -265,12 +297,12 @@ describe('Extraction Functions', () => {
       expect(result).toBe('');
     });
 
-    it('should handle multiple team names and extract the first one', () => {
+    it('should keep every distinct team from the title, in order of appearance', () => {
       const result = extractTeamNameFromTest(
         { fullTitle: 'Test [TeamA] [TeamB]' },
         TEST_TEAMS.valid
       );
-      expect(result).toBe('TeamA');
+      expect(result).toBe('TeamA,TeamB');
     });
 
     it('should be case insensitive', () => {
@@ -301,6 +333,38 @@ describe('Extraction Functions', () => {
       expect(() =>
         extractTeamNameFromTest({ fullTitle: 'Test' }, 'not an array')
       ).toThrow('The "allTeamNames" must be an array of strings.');
+    });
+
+    it('should extract the team from native Playwright tags', () => {
+      const result = extractTeamNameFromTest(
+        { fullTitle: 'a tagged test', tags: ['@billing'] },
+        ['billing', 'platform']
+      );
+      expect(result).toEqual('billing');
+    });
+
+    it('should include title teams and native Playwright tags, title first', () => {
+      const result = extractTeamNameFromTest(
+        { fullTitle: 'outer [platform] a tagged test', tags: ['@billing'] },
+        ['billing', 'platform']
+      );
+      expect(result).toEqual('platform,billing');
+    });
+
+    it('should keep teams from both a describe title and the test title', () => {
+      const result = extractTeamNameFromTest(
+        { fullTitle: 'shared work [billing] covers both owners [platform]' },
+        ['billing', 'platform']
+      );
+      expect(result).toEqual('billing,platform');
+    });
+
+    it('should dedupe the same team from a title and a native tag, case-insensitively', () => {
+      const result = extractTeamNameFromTest(
+        { fullTitle: 'shared work [Billing] a test', tags: ['@billing'] },
+        ['billing', 'platform']
+      );
+      expect(result).toEqual('Billing');
     });
   });
 
@@ -447,7 +511,7 @@ describe('Extraction Functions', () => {
       );
 
       expect(category).toBe('performance,regression');
-      expect(team).toBe('TeamA');
+      expect(team).toBe('TeamA,TeamB');
     });
   });
 

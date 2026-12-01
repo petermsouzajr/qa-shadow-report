@@ -70,18 +70,40 @@ export const calculateDailySummaryMetrics = (testData) => {
     total: testData.length,
     passed: 0,
     failed: 0,
+    flaky: 0,
     skippedPending: 0,
     byType: {},
     byCategory: {},
     byTeam: {},
   };
 
+  // Split "billing,platform" or "ui, mobile" so a row with two teams or
+  // types is counted under each one. Overall passed/failed/total still
+  // count the row once.
+  const splitMultiValueCell = (value) => {
+    if (!value) return [];
+    const unique = [];
+    const seen = new Set();
+    for (const part of String(value)
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => item !== '')) {
+      const key = part.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(part);
+      }
+    }
+    return unique;
+  };
+
   // Helper to update counters for a given key and map
   const updateCounter = (key, map, status) => {
-    if (!key) return; // Skip empty/blank keys
-    if (!map[key]) map[key] = { passed: 0, total: 0 };
-    map[key].total++;
-    if (status.toLowerCase() === 'passed') map[key].passed++;
+    for (const part of splitMultiValueCell(key)) {
+      if (!map[part]) map[part] = { passed: 0, total: 0 };
+      map[part].total++;
+      if (status.toLowerCase() === 'passed') map[part].passed++;
+    }
   };
 
   // Process each test entry
@@ -92,9 +114,16 @@ export const calculateDailySummaryMetrics = (testData) => {
     const status = row[8] || '';
 
     // Update overall counters
-    if (status.toLowerCase() === 'passed') counters.passed++;
-    if (status.toLowerCase() === 'failed') counters.failed++;
-    if (status.toLowerCase() !== 'passed' && status.toLowerCase() !== 'failed')
+    const normalizedStatus = status.toLowerCase();
+    if (normalizedStatus === 'passed') counters.passed++;
+    if (normalizedStatus === 'failed') counters.failed++;
+    if (normalizedStatus === 'flaky') counters.flaky++;
+    // Flaky is counted on its own line, like Maestro "not run", not as skipped/pending.
+    if (
+      normalizedStatus !== 'passed' &&
+      normalizedStatus !== 'failed' &&
+      normalizedStatus !== 'flaky'
+    )
       counters.skippedPending++;
 
     // Aggregate by TYPE, CATEGORY, TEAM
@@ -130,24 +159,39 @@ export const calculateDailySummaryMetrics = (testData) => {
       generateMetricValue(passed, total),
     ]
   );
-  const overallMetrics = [
-    '# passed tests',
-    `${counters.passed} (${calculatePercentage(counters.passed, counters.total)}%)`,
-    '# failed tests',
-    `${counters.failed} (${calculatePercentage(counters.failed, counters.total)}%)`,
-    '# skipped/pending tests',
-    `${counters.skippedPending} (${calculatePercentage(counters.skippedPending, counters.total)}%)`,
-    '# total tests',
-    `${counters.total}`,
+  // "flaky" (failed, then passed on retry) is only listed when present,
+  // so Cypress CSVs and Playwright runs without retries keep their exact layout.
+  const overallMetricPairs = [
+    [
+      '# passed tests',
+      `${counters.passed} (${calculatePercentage(counters.passed, counters.total)}%)`,
+    ],
+    [
+      '# failed tests',
+      `${counters.failed} (${calculatePercentage(counters.failed, counters.total)}%)`,
+    ],
+    ...(counters.flaky > 0
+      ? [
+        [
+          '# flaky tests',
+          `${counters.flaky} (${calculatePercentage(counters.flaky, counters.total)}%)`,
+        ],
+      ]
+      : []),
+    [
+      '# skipped/pending tests',
+      `${counters.skippedPending} (${calculatePercentage(counters.skippedPending, counters.total)}%)`,
+    ],
+    ['# total tests', `${counters.total}`],
   ];
 
-  // Determine the number of rows (at least 4 for overall metrics)
+  // Determine the number of rows (at least one per overall metric)
   const maxUniqueMetrics = Math.max(
     typeMetrics.length,
     categoryMetrics.length,
     teamMetrics.length
   );
-  const minRows = 4; // Ensure at least 4 rows for overall metrics
+  const minRows = overallMetricPairs.length;
   const maxRows = Math.max(maxUniqueMetrics, minRows);
 
   // Build the 2D header with dynamically determined rows
@@ -166,18 +210,11 @@ export const calculateDailySummaryMetrics = (testData) => {
     row.push(teamMetrics[i]?.[0] || '', teamMetrics[i]?.[1] || '');
     // Column 7: Placeholder
     row.push('');
-    // Columns 8-9: Overall metrics (fixed to first 4 rows)
-    if (i === 0) {
-      row.push(overallMetrics[0] || '', overallMetrics[1] || '');
-    } else if (i === 1) {
-      row.push(overallMetrics[2] || '', overallMetrics[3] || '');
-    } else if (i === 2) {
-      row.push(overallMetrics[4] || '', overallMetrics[5] || '');
-    } else if (i === 3) {
-      row.push(overallMetrics[6] || '', overallMetrics[7] || '');
-    } else {
-      row.push('', '');
-    }
+    // Columns 8-9: Overall metrics
+    row.push(
+      overallMetricPairs[i]?.[0] || '',
+      overallMetricPairs[i]?.[1] || ''
+    );
     // Columns 10-12: Placeholders
     row.push('', '', '');
 
