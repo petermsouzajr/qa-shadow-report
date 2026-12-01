@@ -227,6 +227,14 @@ describe('Extraction Functions', () => {
       expect(result).toEqual('smoke,regression');
     });
 
+    it('should match title categories case-insensitively and keep the configured spelling', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'a test [Smoke]' },
+        ['smoke', 'regression']
+      );
+      expect(result).toEqual('smoke');
+    });
+
     it('should ignore native tags that are not in the configured category list', () => {
       const result = extractCategoryFromTest(
         { fullTitle: 'a tagged test', tags: ['@unknown', 'not-a-category'] },

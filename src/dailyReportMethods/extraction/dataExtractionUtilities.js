@@ -117,8 +117,15 @@ export const extractCategoryFromTest = (test, testCategoriesAvailable) => {
   if (categoryMatches) {
     for (const match of categoryMatches) {
       const extractedCategory = match.replace(/[[\]]/g, '');
-      if (testCategoriesAvailable.includes(extractedCategory)) {
-        categories = appendUniqueTags(categories, [extractedCategory]);
+      // Title categories are matched case-insensitively, like teams and
+      // native Playwright tags. The configured spelling is kept so the
+      // cell matches header metrics built from the config list.
+      const configured = findConfiguredName(
+        extractedCategory,
+        testCategoriesAvailable
+      );
+      if (configured) {
+        categories = appendUniqueTags(categories, [configured]);
       }
     }
   }

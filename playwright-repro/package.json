@@ -6,10 +6,9 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "report": "CI=1 qa-shadow-report playwright todays-report --csv --duplicate"
+    "report": "qa-shadow-report playwright todays-report --csv --duplicate"
   },
-  "dependencies": {
-    "@playwright/test": "^1.65.1",
-    "qa-shadow-report": "file:../../tmp/qa-shadow-report-2.1.9.tgz"
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }
