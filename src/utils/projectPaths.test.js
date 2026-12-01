@@ -39,3 +39,27 @@ describe('projectPaths [sanity]', () => {
     }
   });
 });
+
+describe('findShadowReportConfig', () => {
+  it('returns the first matching config file in the project root', async () => {
+    const fs = await import('fs');
+    const os = await import('os');
+    const path = await import('path');
+    const { findShadowReportConfig } = await import('./projectPaths.js');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qasr-config-'));
+    try {
+      expect(findShadowReportConfig(dir)).toBeNull();
+      expect(findShadowReportConfig('')).toBeNull();
+      fs.writeFileSync(path.join(dir, 'shadowReportConfig.ts'), 'export default {};');
+      expect(findShadowReportConfig(dir)).toBe(
+        path.join(dir, 'shadowReportConfig.ts')
+      );
+      fs.writeFileSync(path.join(dir, 'shadowReportConfig.js'), 'export default {};');
+      expect(findShadowReportConfig(dir)).toBe(
+        path.join(dir, 'shadowReportConfig.js')
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
