@@ -317,6 +317,38 @@ describe('CSV Handler', () => {
       expect(result[4][7]).toBe('# total tests');
     });
 
+    it('should list both flaky and not run lines and exclude both from skipped/pending', () => {
+      const testData = [
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'passed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'passed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'failed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'flaky', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'not run', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'billing', '', '', 'skipped', '', '', ''],
+      ];
+
+      const result = calculateDailySummaryMetrics(testData);
+      const overall = result.map((row) => [row[7], row[8]]).filter(([key]) => key);
+
+      expect(overall).toEqual([
+        ['# passed tests', '2 (33%)'],
+        ['# failed tests', '1 (17%)'],
+        ['# flaky tests', '1 (17%)'],
+        ['# not run tests', '1 (17%)'],
+        ['# skipped/pending tests', '1 (17%)'],
+        ['# total tests', '6'],
+      ]);
+
+      const countFrom = (value) => parseInt(String(value).split(' ')[0], 10);
+      const passed = countFrom(overall[0][1]);
+      const failed = countFrom(overall[1][1]);
+      const flaky = countFrom(overall[2][1]);
+      const notRun = countFrom(overall[3][1]);
+      const skipped = countFrom(overall[4][1]);
+      const total = countFrom(overall[5][1]);
+      expect(passed + failed + flaky + notRun + skipped).toBe(total);
+    });
+
     it('should count a multi-team, multi-category row under each value without double-counting the overall total', () => {
       const testData = [
         [
