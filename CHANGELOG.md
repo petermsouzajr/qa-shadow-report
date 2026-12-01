@@ -10,6 +10,12 @@
 
 ### Changed
 - The `# skipped/pending tests` formula excludes `not run`. Cypress and Playwright counts are unchanged.
+- Google Sheet conditional formatting now colors `skipped`, `pending`, and `not run` with the same yellow highlight. `flaky` is still uncolored.
+
+### Fixed
+- Maestro JUnit `file` paths that use Windows backslashes resolve on Linux (and the reverse), so Area, Type, Spec, and `not run` rows stay correct.
+- Malformed Maestro XML fails with a short `Invalid Maestro JUnit report` message instead of a raw parser stack trace.
+- A non-JUnit file named `report.xml` (for example HTML) is rejected instead of writing a 0-row CSV. A valid empty JUnit report still produces a 0-row success.
 
 ## 2.1.9
 

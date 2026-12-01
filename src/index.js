@@ -81,7 +81,7 @@ export const main = async ({
 }) => {
   try {
     if (csv) {
-      handleDailyReport({ csv, duplicate, cypress, playwright, maestro });
+      await handleDailyReport({ csv, duplicate, cypress, playwright, maestro });
       return;
     }
 
@@ -107,6 +107,9 @@ export const main = async ({
       //   console.info(chalk.yellow(noWeeklySummaryMessage));
     }
   } catch (error) {
-    console.error('Error occurred:', error);
+    console.error('Error occurred:', error.message || error);
+    if (csv) {
+      process.exit(1);
+    }
   }
 };

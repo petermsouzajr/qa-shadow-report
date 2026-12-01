@@ -9,6 +9,7 @@ import {
   findCommandsFile,
   parseMaestroJUnit,
   readFlowLabels,
+  resolveFlowFile,
   stepModeTests,
   transformMaestroToFriendlyFormat,
 } from './convertMaestro.js';
@@ -64,6 +65,37 @@ describe('convertMaestro', () => {
 
     it('returns an empty list for a report with no test cases', () => {
       expect(parseMaestroJUnit('<testsuites></testsuites>')).toEqual([]);
+      expect(
+        parseMaestroJUnit(
+          '<?xml version="1.0"?><testsuites><testsuite name="Test Suite" tests="0" failures="0" time="0"/></testsuites>'
+        )
+      ).toEqual([]);
+    });
+
+    it('throws a short error for malformed XML and keeps the parser error as cause', () => {
+      const source = '/tmp/maestro-results/report.xml';
+      let thrown;
+      try {
+        parseMaestroJUnit("<testsuites><testsuite><testcase name='broken'", source);
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown).toBeInstanceOf(Error);
+      expect(thrown.message).toMatch(
+        /^Invalid Maestro JUnit report: \/tmp\/maestro-results\/report\.xml could not be parsed as XML \(.+\)$/
+      );
+      expect(thrown.message).not.toMatch(/\n\s+at\s+/);
+      expect(thrown.message).not.toContain('\n');
+      expect(thrown.cause).toBeInstanceOf(Error);
+      expect(thrown.cause.message).toMatch(/position 23|readTagExp/i);
+    });
+
+    it('rejects a non-JUnit document such as HTML', () => {
+      const html =
+        '<!DOCTYPE html><html><head><title>Maestro Report</title></head><body><h1>All tests passed</h1></body></html>';
+      expect(() => parseMaestroJUnit(html, 'report.xml')).toThrow(
+        'Invalid Maestro JUnit report: report.xml is not a JUnit XML report (missing testsuites or testsuite root)'
+      );
     });
   });
 
@@ -207,6 +239,41 @@ describe('convertMaestro', () => {
       expect(() =>
         transformFixtures({ reportPath: path.join(FIXTURE_ROOT, 'nope.xml') })
       ).toThrow('Maestro JUnit report not found');
+    });
+
+    it('resolves Windows-style backslash paths in JUnit file attributes', () => {
+      const original = fs.readFileSync(REPORT, 'utf8');
+      const windowsReport = original
+        .replaceAll('file="maestro/mobile/', 'file="maestro\\mobile\\')
+        .replaceAll('/profile/', '\\profile\\')
+        .replaceAll('/checkout/', '\\checkout\\')
+        .replaceAll('/onboarding/', '\\onboarding\\');
+      expect(windowsReport).toContain('file="maestro\\mobile\\');
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qasr-maestro-win-'));
+      const reportPath = path.join(tmpDir, 'report.xml');
+      fs.writeFileSync(reportPath, windowsReport);
+      try {
+        const results = transformFixtures({ reportPath });
+        expect(results).toHaveLength(5);
+        const savedCard = flowByName(results, 'checkout with saved card');
+        expect(savedCard.fullFile).toBe('maestro/mobile/checkout/saved-card.yaml');
+        expect(savedCard.file).toBe('maestro/mobile/checkout/saved-card.yaml');
+        const notRun = results.flatMap((flow) =>
+          flow.tests.filter((test) => test.state === NOT_RUN_STATE)
+        );
+        expect(notRun).toHaveLength(2);
+        expect(
+          resolveFlowFile(
+            'maestro\\mobile\\checkout\\saved-card.yaml',
+            [FIXTURE_ROOT],
+            null
+          )
+        ).toBe(
+          path.join(FIXTURE_ROOT, 'maestro/mobile/checkout/saved-card.yaml')
+        );
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+      }
     });
   });
 

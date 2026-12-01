@@ -1,4 +1,6 @@
 import { jest } from '@jest/globals';
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { transformMaestroToFriendlyFormat } from './convertMaestro.js';
@@ -115,5 +117,48 @@ describe('Maestro report end to end', () => {
       '# skipped/pending tests',
       '# total tests',
     ]);
+  });
+
+
+  it('keeps all 12 rows when JUnit file attributes use Windows backslashes', async () => {
+    const original = fs.readFileSync(
+      path.join(FIXTURE_ROOT, 'maestro-results/report.xml'),
+      'utf8'
+    );
+    const windowsReport = original
+      .replaceAll('file="maestro/mobile/', 'file="maestro\\mobile\\')
+      .replaceAll('/profile/', '\\profile\\')
+      .replaceAll('/checkout/', '\\checkout\\')
+      .replaceAll('/onboarding/', '\\onboarding\\');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qasr-maestro-win-e2e-'));
+    const reportPath = path.join(tmpDir, 'report.xml');
+    fs.writeFileSync(reportPath, windowsReport);
+    try {
+      const testPayload = transformMaestroToFriendlyFormat({
+        reportPath,
+        outputDir: path.join(FIXTURE_ROOT, 'maestro-results'),
+        flowsDir: null,
+        projectRoot: FIXTURE_ROOT,
+      });
+      const { bodyPayload } = await buildDailyPayload(testPayload, false);
+      expect(bodyPayload).toHaveLength(12);
+      const states = bodyPayload.map((row) => row[8]);
+      expect(states.filter((state) => state === 'not run')).toHaveLength(2);
+      const areas = new Set(bodyPayload.map((row) => row[0]));
+      expect(areas).toEqual(new Set(['checkout', 'profile', 'onboarding']));
+      expect(new Set(bodyPayload.map((row) => row[3]))).toEqual(new Set(['mobile']));
+      const byCase = Object.fromEntries(
+        bodyPayload.map((row) => [row[9] || row[2], row])
+      );
+      expect(byCase.C1043.slice(0, 4)).toEqual([
+        'checkout',
+        'saved-card',
+        'completes payment with saved card',
+        'mobile',
+      ]);
+      expect(byCase.C1044[8]).toBe('not run');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

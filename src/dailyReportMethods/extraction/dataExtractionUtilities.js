@@ -1,3 +1,20 @@
+
+/**
+ * Splits a file path into segments.
+ * Maestro flow paths (`.yaml` / `.yml`) may contain Windows backslashes when
+ * the JUnit report was produced on another OS; those are treated as separators.
+ * Cypress and Playwright paths still split only on `/`, because a backslash is
+ * a legal filename character on Linux.
+ * @param {string} filePath - A full file path.
+ * @returns {Array<string>} Path segments.
+ */
+const segmentsFromPath = (filePath) => {
+  const lastSep = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'));
+  const fileName = lastSep === -1 ? filePath : filePath.slice(lastSep + 1);
+  const isMaestroFlow = /\.ya?ml$/i.test(fileName);
+  return (isMaestroFlow ? filePath.replace(/\\/g, '/') : filePath).split('/');
+};
+
 /**
  * Asynchronously extracts the area from a full file path string, excluding any segments
  * that are listed in the array of available test target types.
@@ -21,8 +38,7 @@ export const extractAreaFromFullFile = async (fullFile, testTypesAvailable) => {
     );
   }
 
-  const area = fullFile
-    .split('/')
+  const area = segmentsFromPath(fullFile)
     .slice(2, -1) // Assumes the area is between the second and the last segment of the path
     .filter((segment) => !testTypesAvailable.includes(segment))
     .join('/');
@@ -149,7 +165,7 @@ export const extractSpecFromFullFile = (fullFilePath) => {
   if (typeof fullFilePath !== 'string') {
     throw new TypeError('The "fullFilePath" must be a string.'); ///update errors, explain that a n empty string is ok
   }
-  const segments = fullFilePath.split('/');
+  const segments = segmentsFromPath(fullFilePath);
   const fileName = segments.pop();
   const regex = /\.(spec|cy|test)\.(ts|js|jsx|tsx)$/;
   // Maestro flows are plain YAML files, e.g. saved-card.yaml

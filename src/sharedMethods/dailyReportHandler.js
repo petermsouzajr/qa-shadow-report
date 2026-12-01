@@ -153,9 +153,18 @@ export const handleDailyReport = async ({
         fullDailyPayload,
         'passed'
       );
+      const skippedPayload = createConditionalFormattingPayload(
+        destinationTabId,
+        fullDailyPayload,
+        'skipped'
+      );
 
       const combinedPayload = {
-        requests: [...failedPayload.requests, ...passedPayload.requests],
+        requests: [
+          ...failedPayload.requests,
+          ...passedPayload.requests,
+          ...skippedPayload.requests,
+        ],
       };
 
       const frozenRowPayload = await freezeRowsInSheet(
@@ -209,7 +218,7 @@ export const handleDailyReport = async ({
       console.info(chalk.green(`Daily Report created for ${todaysDate}.`));
     }
   } catch (error) {
-    console.error('Error in handleDailyReport:', error);
+    console.error('Error in handleDailyReport:', error.message || error);
     throw error;
   }
 };

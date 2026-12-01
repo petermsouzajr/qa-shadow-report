@@ -283,7 +283,7 @@ module.exports = {
 | Never ran because an earlier step failed | not run | `blocked by C1043` (or `blocked by unlabeled step`) |
 | An **unlabeled** step failed | an extra failed row, `unlabeled step failed in <flow>` | Maestro's error message |
 
-`not run` gets its own `# not run tests` count in the header. It is not counted as skipped. The count only appears when a report has `not run` rows, so Cypress and Playwright reports look the same as before.
+`not run` gets its own `# not run tests` count in the header. It is not counted as skipped. The count only appears when a report has `not run` rows, so Cypress and Playwright reports look the same as before. In the Google Sheet, `not run` uses the same yellow highlight as `skipped`.
 
 If the step logs are missing (no `--test-output-dir`), each flow is reported as one row and a warning is printed. Existing Cypress and Playwright projects need no changes.
 

@@ -29,7 +29,16 @@ const WARNED_PREFIX = 'optional check failed (non-blocking)';
 
 const FLOW_TAG_PROPERTIES = ['team', 'category', 'caseId'];
 
-const toPosix = (p) => p.split(path.sep).join('/');
+/**
+ * Turns a Maestro artifact path into posix form (`/` separators).
+ * Maestro on Windows writes backslashes in JUnit `file=` attributes.
+ * Node on Linux treats `\\` as a regular character, so those paths would
+ * not resolve if we only swapped `path.sep`. Forward slashes are valid
+ * separators on Windows too, including absolute paths like `C:/...`.
+ * @param {string} p - A path from a JUnit attribute, flow file, or similar.
+ * @returns {string} The path with backslashes converted to `/`.
+ */
+export const toPosix = (p) => String(p ?? '').replace(/\\/g, '/');
 
 const asArray = (value) =>
   value === undefined || value === null
@@ -38,12 +47,25 @@ const asArray = (value) =>
       ? value
       : [value];
 
+const shortXmlReason = (error) => {
+  const raw = error && error.message ? String(error.message) : String(error);
+  const firstLine = raw.split('\n')[0].trim();
+  return firstLine.length > 180 ? `${firstLine.slice(0, 177)}...` : firstLine;
+};
+
+const hasJUnitRoot = (parsed) =>
+  Boolean(parsed) &&
+  typeof parsed === 'object' &&
+  ('testsuites' in parsed || 'testsuite' in parsed);
+
 /**
  * Parses a Maestro JUnit XML report into a flat list of flows.
  * @param {string} xml - The XML report contents.
+ * @param {string} [source='report'] - File path or label used in error messages.
  * @returns {Array<Object>} Flows with name, file, status, time (seconds), failure, properties.
+ * @throws {Error} If the document is not valid JUnit XML.
  */
-export const parseMaestroJUnit = (xml) => {
+export const parseMaestroJUnit = (xml, source = 'report') => {
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '',
@@ -52,7 +74,20 @@ export const parseMaestroJUnit = (xml) => {
     parseTagValue: false,
     isArray: (name) => ['testsuite', 'testcase', 'property'].includes(name),
   });
-  const parsed = parser.parse(xml);
+  let parsed;
+  try {
+    parsed = parser.parse(xml);
+  } catch (error) {
+    throw new Error(
+      `Invalid Maestro JUnit report: ${source} could not be parsed as XML (${shortXmlReason(error)})`,
+      { cause: error }
+    );
+  }
+  if (!hasJUnitRoot(parsed)) {
+    throw new Error(
+      `Invalid Maestro JUnit report: ${source} is not a JUnit XML report (missing testsuites or testsuite root)`
+    );
+  }
   const suites = asArray(parsed?.testsuites?.testsuite || parsed?.testsuite);
 
   return suites.flatMap((suite) =>
@@ -71,7 +106,7 @@ export const parseMaestroJUnit = (xml) => {
       }
       return {
         name: testcase.name || testcase.id || '',
-        file: testcase.file || '',
+        file: toPosix(testcase.file || ''),
         status: testcase.status || (failure !== null ? 'ERROR' : 'SUCCESS'),
         time: Number.parseFloat(testcase.time) || 0,
         failure,
@@ -185,18 +220,20 @@ export const findCommandsFile = (files, flowName) => {
  */
 export const resolveFlowFile = (file, baseDirs, flowsDir) => {
   if (!file) return null;
-  if (path.isAbsolute(file)) {
-    if (fs.existsSync(file)) return file;
+  const normalized = toPosix(file);
+  if (path.isAbsolute(normalized)) {
+    if (fs.existsSync(normalized)) return normalized;
   } else {
     for (const base of baseDirs) {
-      const candidate = path.resolve(base, file);
+      const candidate = path.resolve(base, normalized);
       if (fs.existsSync(candidate)) return candidate;
     }
   }
   if (flowsDir) {
-    const wanted = toPosix(file);
+    const wanted = normalized;
+    const baseName = path.posix.basename(normalized);
     const candidates = walk(flowsDir).filter(
-      (f) => path.basename(f) === path.basename(file)
+      (f) => path.basename(f) === baseName
     );
     const best =
       candidates.find((f) => toPosix(f).endsWith(wanted)) || candidates[0];
@@ -442,7 +479,7 @@ export const transformMaestroToFriendlyFormat = ({
   if (!reportPath || !fs.existsSync(reportPath)) {
     throw new Error(`Maestro JUnit report not found at path: ${reportPath}`);
   }
-  const flows = parseMaestroJUnit(fs.readFileSync(reportPath, 'utf8'));
+  const flows = parseMaestroJUnit(fs.readFileSync(reportPath, 'utf8'), reportPath);
   const outputFiles = walk(outputDir);
   const baseDirs = [
     projectRoot,
@@ -462,16 +499,18 @@ export const transformMaestroToFriendlyFormat = ({
     const flowPath = resolveFlowFile(flow.file, baseDirs, flowsDir);
     // Maestro writes `file` relative to the folder it ran in; keep that path when it
     // still points at the flow, so Area/Type match the maestro/<type>/<area> layout.
+    // Normalize first so a Windows-style `file=` still compares and reports as posix.
+    const posixFile = toPosix(flow.file);
     const ranRelative =
       flowPath &&
-      flow.file &&
-      !path.isAbsolute(flow.file) &&
-      toPosix(flowPath).endsWith(toPosix(path.normalize(flow.file)));
+      posixFile &&
+      !path.isAbsolute(posixFile) &&
+      toPosix(flowPath).endsWith(toPosix(path.normalize(posixFile)));
     const relativeFile = ranRelative
-      ? toPosix(path.normalize(flow.file))
+      ? toPosix(path.normalize(posixFile))
       : flowPath
         ? toPosix(path.relative(projectRoot, flowPath))
-        : toPosix(flow.file || `${flow.name}.yaml`);
+        : posixFile || `${flow.name}.yaml`;
 
     let tests = [];
     const commandsFile =

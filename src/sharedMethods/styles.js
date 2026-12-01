@@ -81,7 +81,8 @@ export const sendGridStyle = async (destinationTabId, fullDailyPayload) => {
  *
  * @param {number} sheetId - The ID of the sheet to apply formatting to.
  * @param {Object} fullDailyPayload - An object containing the daily payload data with body and header information.
- * @param {string} state - The state to check in the conditional formatting ('failed' or 'passed').
+ * @param {string} state - The state to check in the conditional formatting
+ * ('failed', 'passed', or 'skipped'). 'skipped' also matches 'pending' and 'not run'.
  * @returns {Object} - The request payload for the batch update containing conditional format rules.
  * @example
  * const formattingPayload = createConditionalFormattingPayload(sheetId, fullDailyPayload, 'failed');
@@ -98,13 +99,26 @@ export const createConditionalFormattingPayload = (
     fullDailyPayload.bodyPayload.length + fullDailyPayload.headerPayload.length;
   const failedFormula = '=IF(I6:I107="failed",true)';
   const passedFormula = '=IF(I6:I107="passed",true)';
+  // Skipped was previously uncolored. Use the same yellow palette (1 / 0.49803922)
+  // as passed (green) and failed (red), and include pending and not run in this rule.
+  const skippedFormula =
+    '=IF(OR(I6:I107="skipped",I6:I107="pending",I6:I107="not run"),true)';
   const failedColor = { red: 1, green: 0.49803922, blue: 0.49803922 };
   const passedColor = { red: 0.49803922, green: 1, blue: 0.49803922 };
+  const skippedColor = { red: 1, green: 1, blue: 0.49803922 };
   let formula = passedFormula;
   let color = passedColor;
   if (state === 'failed') {
     formula = failedFormula;
     color = failedColor;
+  } else if (
+    state === 'skipped' ||
+    state === 'pending' ||
+    state === 'not run' ||
+    state === 'skipped/pending'
+  ) {
+    formula = skippedFormula;
+    color = skippedColor;
   }
 
   const conditionalFormatRule = {
