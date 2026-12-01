@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## 2.2.0 - 2026-12-01
+
 ### Added
+- Unit tests for previously uncovered modules (#126, thanks [maestro-00](https://github.com/maestro-00)).
 - Maestro support: `qa-shadow-report maestro` (or `qasr ms`). It reads the JUnit report, the step logs from `--test-output-dir`, and the flow YAML. Each step with a `label:` becomes a row, and its `[tags]` fill Team, Category and Manual Case. A flow with no labels is one row.
 - New `not run` state for steps blocked by an earlier failure, with a `# not run tests` header count. The count only appears when such rows exist.
 - Optional config fields: `maestroReport`, `maestroOutputDir`, `maestroFlowsDir`. `testData` is not required for Maestro.
@@ -16,9 +19,19 @@
 - Google Sheet conditional formatting now colors `skipped`, `pending`, and `not run` with the same yellow highlight. `flaky` is still uncolored.
 
 ### Fixed
+- Playwright reports tests at any nesting depth, including file-level tests and tests inside nested `test.describe` blocks. Previously only tests that were exactly one `test.describe` deep were read, which could drop failures and report 100% passed.
+- Flaky Playwright tests (failed, then passed on retry) are recorded as `flaky` instead of skipped. The CSV adds a `# flaky tests` line only when there are flaky results, and flaky is not counted as a clean pass. The Google Sheet header layout is unchanged and has no flaky row, so when flaky tests are present, passed + failed + skipped may not add up to the total in the Sheet header or in weekly and monthly summaries. The test rows themselves still show the flaky state.
+- Native Playwright tags (`{ tag: ['@billing'] }`) feed Team and Category, alongside `[billing]`-style tags in titles.
+- Every distinct team and category tag from a describe and from the test is kept (comma-joined, duplicates removed). One tag does not override another.
+- Terminal color codes are stripped from report error messages.
+- Setup detection no longer depends only on a flag inside the installed package. A project with a `shadowReportConfig` file (`.js`, `.ts`, or `.mjs`) is treated as configured, so reinstalls and `npx` no longer restart the wizard. The wizard is also skipped when there is no interactive terminal, or when a framework is passed with `--csv`. `CI=1` is no longer required when a config file exists. A first-time interactive run with no config and no arguments still starts the wizard.
+- Google Sheet header formulas now match team, category, and type values as exact comma-separated tokens, so a name like `api` no longer also counts `api-gateway`. A cell such as `api,api-gateway` still counts under each name.
 - Maestro JUnit `file` paths that use Windows backslashes resolve on Linux (and the reverse), so Area, Type, Spec, and `not run` rows stay correct.
 - Malformed Maestro XML fails with a short `Invalid Maestro JUnit report` message instead of a raw parser stack trace.
 - A non-JUnit file named `report.xml` (for example HTML) is rejected instead of writing a 0-row CSV. A valid empty JUnit report still produces a 0-row success.
+
+### Docs
+- README covers the Playwright fixes, setup detection, exact token matching, and the `playwright-repro/` suite. The previous note that object-style tags are ignored now applies only to Cypress `{ tags: ... }`, not to Playwright `{ tag: ... }`.
 
 ## 2.1.9
 

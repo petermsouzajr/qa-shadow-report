@@ -11,7 +11,7 @@ The suite has two projects (`desktop` and `mobile`) and 8 tests, which Playwrigh
 
 Tests include file-level cases, a single `test.describe`, nested describes, a describe and test that both carry tags, bracket tags in titles, native Playwright tags (`{ tag: [...] }`), a failure with ANSI-colored errors, and a flaky retry.
 
-A saved Playwright JSON report from this suite is also kept at `__tests__/fixtures/playwright/nested-and-flaky.report.json` (unit tests use that fixture). The CSV produced by unfixed 2.1.9 is saved as `downloads/before-unfixed-2.1.9.csv`.
+A saved Playwright JSON report from this suite is also kept at `__tests__/fixtures/playwright/nested-and-flaky.report.json` (unit tests use that fixture). The CSV produced by unfixed 2.1.9 is saved as `downloads/before-unfixed-2.1.9.csv`. This folder is not included in the published npm package.
 
 ## Commands
 
@@ -32,10 +32,10 @@ npm pack
 
 # back in this directory
 npm install --ignore-scripts ../qa-shadow-report-*.tgz
-CI=1 npx qa-shadow-report playwright todays-report --csv --duplicate
+npx qa-shadow-report playwright todays-report --csv --duplicate
 ```
 
-The CSV is written to `downloads/`. Use `CI=1` so `isProjectConfigured()` (hard-coded to `false`) does not start the interactive setup prompts.
+The CSV is written to `downloads/`. This folder already includes `shadowReportConfig.js`, so the setup wizard is skipped and you do not need to set `CI=1`.
 
 Expected Playwright counts are always 10 passed / 2 failed / 2 flaky / 2 skipped (16 results).
 

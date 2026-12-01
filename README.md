@@ -38,7 +38,7 @@ Google Sheets is optional. See [Sheets Setup Guide](#sheets-setup-guide).
 
 ## Just want to see a demo?
 
-Example Cypress and Playwright projects live on the `demo` branch. Use that branch to browse test structure. To try the published package the way a customer would, follow [Try it in 5 minutes](#try-it-in-5-minutes) in a new folder. Do not point an example at `file:..` if you want the version from npm.
+Example Cypress and Playwright projects live on the `demo` branch. Use that branch to browse test structure. To try the published package the way a customer would, follow [Try it in 5 minutes](#try-it-in-5-minutes) in a new folder. Do not point an example at `file:..` if you want the version from npm. A smaller Playwright suite used to verify reporting (nesting, flaky tests, tags, and error text) is in `playwright-repro/`; see that folder's README for commands.
 
 ## Table of Contents
 
@@ -59,6 +59,7 @@ Example Cypress and Playwright projects live on the `demo` branch. Use that bran
    - [Column: Type](#column-type)
    - [Column: Category](#column-category)
    - [Column: Manual Case](#column-manual-case)
+   - [Playwright notes](#playwright-notes)
    - ['The Works'](#the-works)
 6. [cypress/grep Integration](#cypressgrep-integration)
 7. [CI/CD](#cicd)
@@ -88,7 +89,7 @@ The Monthly Summary provides a brief overview of historical test execution resul
 
 ### Daily Report in CSV
 
-The Daily Report in CSV format delivers hardcoded snapshot of high-level test metrics, mirroring the formulaic insights provided by the Daily Summary in Sheets: feature area, spec title, test name, test type, test category, team identifiers, priority, status, state, manual case ID, error details, and speed of execution (in mm:ss:mmm format). Unlike the Sheets version, which leverages formulas for dynamic calculations, the CSV report contains hardcoded values, ensuring compatibility with static file formats while maintaining the same depth of analysis.
+The Daily Report in CSV format delivers hardcoded snapshot of high-level test metrics, mirroring the formulaic insights provided by the Daily Summary in Sheets: feature area, spec title, test name, test type, test category, team identifiers, priority, status, state, manual case ID, error details, and speed of execution (in mm:ss:mmm format). Unlike the Sheets version, which leverages formulas for dynamic calculations, the CSV report contains hardcoded values, ensuring compatibility with static file formats while maintaining the same depth of analysis. When flaky tests are present (failed, then passed on retry), the CSV header includes a `# flaky tests` line, and those tests are not counted as passed or as skipped. The Google Sheet header has no flaky row; see [Playwright notes](#playwright-notes).
 ![Screenshot of Feature](images/csvDailyReport.png)
 
 ## Sheets Setup Guide
@@ -372,6 +373,12 @@ All commands require that test suite result data is present, in this example, th
 - `--duplicate` - Allows duplicate daily reports to be created.
 - `--help` - Outputs a summary of available commands and their usage.
 
+### Setup and first run
+
+After `npx qasr-setup` creates a `shadowReportConfig` file (`.js`, `.ts`, or `.mjs`), later runs skip the setup wizard. The tool treats that config file as the signal that the project is set up, so reinstalling the package or running it with `npx` does not bring the wizard back.
+
+The wizard is also skipped when there is no interactive terminal, or when you pass a framework together with `--csv` (for example `npx qa-shadow-report playwright --csv`). `CI=1` is not required once a config file exists. A first-time interactive run with no config and no arguments still starts the wizard. To run setup again on purpose, use `npx qasr-setup`.
+
 ### Sheets Enhanced Configuration
 
 #### Column: Team
@@ -423,6 +430,10 @@ describe('[Windsor] Unit test our math functions', () => {
 ```
 
 This configuration allows for a more organized and comprehensive report, showcasing test ownership and facilitating team-specific analysis. If you do not specify Team Names, there will be no metrics reported regarding Teams.
+
+You can put team tags on a `describe` block, on the test itself, or both. Every distinct configured team is kept and shown comma-joined (for example `billing,platform`). One tag does not override another. Playwright native tags such as `{ tag: ['@billing'] }` are included as well; see [Playwright notes](#playwright-notes).
+
+Header metrics match each team as a whole name, so a team called `api` is not also given tests from `api-gateway`. A test tagged with both is counted under each team.
 
 ### Column: Type
 
@@ -522,6 +533,8 @@ describe('[Windsor] Unit test our math functions', () => {
 
 This approach not only categorizes your tests effectively but also adds clarity to the specific objectives they aim to achieve, thereby enhancing the insightfulness of your test reporting.
 
+Category tags work the same way as team tags: every distinct category from the describe and from the test is kept (comma-joined, duplicates removed). Title tags such as `[smoke]` are matched case-insensitively, and the spelling from your config list is what appears in the report. Playwright native tags such as `{ tag: ['@smoke'] }` are included as well.
+
 ### Column: Manual Case
 
 The **Manual Case** column is designed to display the Manual Case ID associated to the automated test. Within the describe/context/it block string in your [framework] tests, include the Manual Case in square brackets at the end of the string. This notation specifies the Manual Case linked to each particular test. For instance, [C2452] and [C24534] are examples of manual cases used in this context. You can format identifiers using a prefix of letters (or symbols like # or -), followed by one or more numbers, as in [DEV-345], [TC-34535], and [#356363]. Make sure the identifier is enclosed within square brackets.
@@ -549,6 +562,18 @@ describe('[Windsor] Unit test our math functions', () => {
 ```
 
 This method ensures that each test is accurately linked to its corresponding Manual Case ID, facilitating a more detailed and organized approach to test tracking, reporting, and auditing.
+
+### Playwright notes
+
+Playwright results are reported at any nesting depth, including file-level tests and tests inside nested `test.describe` blocks. Earlier versions only read tests that were exactly one `test.describe` deep, which could drop failing tests and report 100% passed.
+
+A test that failed and then passed on retry is recorded as `flaky`. It is not counted as a clean pass or as skipped. Native Playwright tags, such as `test('name', { tag: ['@billing', '@smoke'] }, ...)`, feed the Team and Category columns along with `[billing]`-style tags in titles. The leading `@` is optional. Tags from a describe and from the test are all kept; nothing overrides another. Terminal color codes are stripped from the error column.
+
+In Playwright reports, the first column is named `browser` and holds the Playwright project name (for example `desktop` or `mobile`). The folder-based Area used in Cypress reports is not used for that column.
+
+The CSV header adds a `# flaky tests` line only when there are flaky results. The Google Sheet header layout is unchanged and has no flaky row, so when flaky tests are present, passed + failed + skipped may not add up to the total in the Sheet header or in weekly and monthly summaries. The test rows themselves still show the flaky state.
+
+A checked-in suite that you can rerun lives in `playwright-repro/`. See `playwright-repro/README.md` for the commands.
 
 ### 'The Works'
 
@@ -597,7 +622,7 @@ You can use `cypress/grep` to run tests that match specific patterns:
 
 - **cypress/grep `Tags` Feature**
 
-The `cypress/grep` package has a Tags feature, which allows you to add an Object after the test description, like this: `it('verifies X = 2', { tags: 'smoke' }, () => {`. This format does not break the functionality of `qa-shadow-report`, but it is not fully supported either. Specifically, `qa-shadow-report` will not parse the object or include its tags in the generated report. Only the text in the test description itself will be parsed and added to the report, meaning that any tags added as objects will be ignored by `qa-shadow-report`.
+The `cypress/grep` package has a Tags feature, which allows you to add an Object after the test description, like this: `it('verifies X = 2', { tags: 'smoke' }, () => {`. This format does not break the functionality of `qa-shadow-report`, but Cypress object-style tags like `{ tags: 'smoke' }` are still ignored. Only bracket tags in the Cypress test title, such as `[smoke]`, are read. Playwright's native tags (`{ tag: ['@smoke'] }`) are supported and are included in Team and Category; see [Playwright notes](#playwright-notes).
 
 By integrating `cypress/grep`, you can run subsets of tests based on your annotations, which aligns perfectly with your team's naming conventions and test categorization.
 

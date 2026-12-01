@@ -386,5 +386,28 @@ describe('CSV Handler', () => {
       expect(labelValue('# total tests')).toBe('1');
       expect(labelValue('# billing,platform tests passed')).toBeUndefined();
     });
+
+    it('should count api and api-gateway as distinct teams, including a shared multi-team row', () => {
+      const testData = [
+        ['', '', '', 'ui', 'smoke', 'api', '', '', 'passed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'api-gateway', '', '', 'passed', '', '', ''],
+        ['', '', '', 'ui', 'smoke', 'api,api-gateway', '', '', 'failed', '', '', ''],
+      ];
+
+      const result = calculateDailySummaryMetrics(testData);
+      const labelValue = (label) => {
+        for (const row of result) {
+          const index = row.indexOf(label);
+          if (index !== -1) return row[index + 1];
+        }
+        return undefined;
+      };
+
+      expect(labelValue('# api tests passed')).toBe('1 of 2 - (50%)');
+      expect(labelValue('# api-gateway tests passed')).toBe('1 of 2 - (50%)');
+      expect(labelValue('# total tests')).toBe('3');
+      expect(labelValue('# passed tests')).toBe('2 (67%)');
+      expect(labelValue('# failed tests')).toBe('1 (33%)');
+    });
   });
 });
