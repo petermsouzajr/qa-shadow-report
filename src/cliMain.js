@@ -80,7 +80,12 @@ export async function run() {
       optionsPayload.csv = true;
     }
   }
-  if (!isConfigured && !process.env.CI) {
+  const hasFrameworkAndCsv = Boolean(frameworkArg) && isCSV;
+  const isInteractive = Boolean(process.stdin.isTTY);
+  const shouldLaunchSetup =
+    !isConfigured && !process.env.CI && isInteractive && !hasFrameworkAndCsv;
+
+  if (shouldLaunchSetup) {
     const postInstallScriptPath = resolvePostInstallScript();
 
     const child = spawn('node', [postInstallScriptPath], {
