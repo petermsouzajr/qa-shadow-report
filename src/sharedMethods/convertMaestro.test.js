@@ -215,15 +215,16 @@ describe('convertMaestro', () => {
       const signUp = flowByName(transformFixtures(), 'sign up new user');
       expect(rows(signUp)).toEqual([
         { title: '[Onboarding][smoke][C3001] shows the sign up form', state: 'passed', error: '' },
-        {
-          title: '[Onboarding][smoke][C3002] lands on the welcome screen',
-          state: NOT_RUN_STATE,
-          error: 'blocked by unlabeled step',
-        },
+        // The unlabeled failure sits where it happened, before the steps it blocked.
         {
           title: '[Onboarding][smoke] unlabeled step failed in sign up new user',
           state: 'failed',
           error: 'Element not found: Text matching regex: Accept terms',
+        },
+        {
+          title: '[Onboarding][smoke][C3002] lands on the welcome screen',
+          state: NOT_RUN_STATE,
+          error: 'blocked by unlabeled step',
         },
       ]);
     });

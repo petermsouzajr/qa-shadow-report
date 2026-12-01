@@ -1,0 +1,19 @@
+appId: com.oog.health
+name: request a refill
+---
+- runFlow:
+    file: ../../common/login.yaml
+- tapOn: "Medications"
+- assertVisible:
+    text: "Atorvastatin 20 mg"
+    label: "[Medications][smoke][C4201] shows the active prescription"
+- tapOn: "Request refill"
+- assertVisible:
+    text: "Refill requested"
+    label: "[Medications][smoke][C4202] confirms the refill request"
+- assertVisible:
+    text: "Pharmacy: Oog Rx on 5th"
+    label: "[Medications][regression][C4203] shows the pickup pharmacy"
+- assertVisible:
+    text: "Ready in 2 hours"
+    label: "[Medications][regression][C4204] shows the ready time"

@@ -1,0 +1,20 @@
+appId: com.oog.health
+name: sign up with email
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Create your Oog account"
+    label: "[Onboarding][smoke][C3101] shows the sign up form"
+- inputText: "new.user@oog.test"
+- assertVisible:
+    text: "Password strength"
+    label: "[Onboarding][regression][C3102] shows password strength"
+- tapOn:
+    id: "continue_button"
+- assertVisible:
+    text: "Verify your email"
+    label: "[Onboarding][smoke][C3103] asks to verify the email"
+- assertVisible:
+    text: "Resend code"
+    label: "[Onboarding][regression][C3104] offers to resend the code"

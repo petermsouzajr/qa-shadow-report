@@ -29,6 +29,7 @@ import { calculateDailySummaryMetrics, saveCSV } from './csvHandler.js';
 import { doesTodaysReportExist } from './dailyReportRequired.js';
 import { transformPlaywrightToFriendlyFormat } from './convertPayloads.js';
 import { transformMaestroToFriendlyFormat } from './convertMaestro.js';
+import { buildMaestroSheetStyles } from './maestroSheetStyles.js';
 import chalk from 'chalk';
 import { processHeaderWithFormulas } from '../dailyReportMethods/reportGeneration/processHeaderWithFormulas.js';
 import { buildDailyPayload } from '../dailyReportMethods/reportGeneration/buildDailyPayload.js';
@@ -78,7 +79,10 @@ export const handleDailyReport = async ({
         testPayload = transformPlaywrightToFriendlyFormat(testPayload);
       }
     }
-    const fullDailyPayload = await buildDailyPayload(testPayload, playwright);
+    // Maestro rows stay in step order inside each flow, so "blocked by ..." rows follow the failure.
+    const fullDailyPayload = maestro
+      ? await buildDailyPayload(testPayload, playwright, { keepTestOrder: true })
+      : await buildDailyPayload(testPayload, playwright);
     if (csv) {
       const summaryHeader = calculateDailySummaryMetrics(
         fullDailyPayload.bodyPayload
@@ -215,6 +219,18 @@ export const handleDailyReport = async ({
       await batchUpdateMasterSheet(columnWidthPayload);
 
       await batchUpdateMasterSheet(rowMergePayload);
+
+      if (maestro) {
+        // Maestro-only extras: wider test name and error columns, grey "not run" rows,
+        // and a thick line between flows. Cypress and Playwright Sheets never get these.
+        const maestroStylePayload = buildMaestroSheetStyles(
+          destinationTabId,
+          fullDailyPayload
+        );
+        if (maestroStylePayload.requests.length > 0) {
+          await batchUpdateMasterSheet(maestroStylePayload);
+        }
+      }
       console.info(chalk.green(`Daily Report created for ${todaysDate}.`));
     }
   } catch (error) {

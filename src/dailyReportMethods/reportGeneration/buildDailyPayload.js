@@ -27,9 +27,12 @@ export const withNotRunMetric = (metrics) => {
  * Asynchronously extracts, arranges, and manipulates data set into structured format.
  * @param {Object} dataSet - The raw data set to manipulate.
  * @param {Boolean} playwright - A boolean indicating if the test is in playwright format.
+ * @param {Object} [options] - Extra options.
+ * @param {boolean} [options.keepTestOrder=false] - Keep rows inside a spec in the order they were read
+ * (Maestro: steps stay in the order they ran). Cypress and Playwright keep sorting by test name.
  * @returns {Promise<Object>} A promise resolving with structured data object.
  */
-export const buildDailyPayload = async (dataSet, playwright) => {
+export const buildDailyPayload = async (dataSet, playwright, options = {}) => {
   try {
     if (typeof dataSet !== 'object' || dataSet === null) {
       throw new Error('Invalid dataSet: Expected an object.');
@@ -47,7 +50,7 @@ export const buildDailyPayload = async (dataSet, playwright) => {
     const payloadEntries = await processTestSuites(dataSet, playwright);
     fullDailyPayload.bodyPayload = payloadEntries;
 
-    sortPayload(fullDailyPayload);
+    sortPayload(fullDailyPayload, { keepTestOrder: options.keepTestOrder === true });
     // Maestro steps that never ran (blocked by an earlier failure) get their own
     // header count. Cypress/Playwright reports never have them, so their layout is unchanged.
     const headerMetrics = fullDailyPayload.bodyPayload.some(

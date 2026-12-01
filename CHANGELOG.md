@@ -9,6 +9,8 @@
 - `qasr-setup` offers Maestro (`ms`).
 
 ### Changed
+- Maestro rows stay in step order inside each flow instead of being sorted by test name, and the extra `unlabeled step failed` row sits where the step failed, before the `not run` rows it blocked. Cypress and Playwright rows are still sorted by test name.
+- Maestro Google Sheets get extra formatting: wider test name and error columns, grey italic `not run` rows, orange italic text for failed optional checks, and a thick line between flows. Cypress and Playwright Sheets are unchanged.
 - The `# skipped/pending tests` formula excludes `not run`. Cypress and Playwright counts are unchanged.
 - Google Sheet conditional formatting now colors `skipped`, `pending`, and `not run` with the same yellow highlight. `flaky` is still uncolored.
 

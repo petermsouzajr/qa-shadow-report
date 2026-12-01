@@ -25,7 +25,7 @@ import yaml from 'js-yaml';
 
 export const NOT_RUN_STATE = 'not run';
 export const UNLABELED_FAILURE_TITLE = 'unlabeled step failed';
-const WARNED_PREFIX = 'optional check failed (non-blocking)';
+export const WARNED_PREFIX = 'optional check failed (non-blocking)';
 
 const FLOW_TAG_PROPERTIES = ['team', 'category', 'caseId'];
 
@@ -443,18 +443,22 @@ export const stepModeTests = (flow, commands, yamlLabels) => {
     const failedEntry = topLevel.find(
       (entry) => entry?.metadata?.status === 'FAILED'
     );
-    tests.push(
-      buildTest({
-        fullTitle: buildFlowTitle(
-          `${sharedLabelTags(labels)}${UNLABELED_FAILURE_TITLE} in ${flow.name}`.trim(),
-          flow.properties
-        ),
-        state: 'failed',
-        duration: failedEntry?.metadata?.duration || 0,
-        error:
-          flow.failure || failedEntry?.metadata?.error?.message || 'failed',
-      })
-    );
+    const unlabeledRow = buildTest({
+      fullTitle: buildFlowTitle(
+        `${sharedLabelTags(labels)}${UNLABELED_FAILURE_TITLE} in ${flow.name}`.trim(),
+        flow.properties
+      ),
+      state: 'failed',
+      duration: failedEntry?.metadata?.duration || 0,
+      error: flow.failure || failedEntry?.metadata?.error?.message || 'failed',
+    });
+    // The unlabeled step failed after the last step that ran and before the ones
+    // that never ran, so put its row there (the "blocked by" rows then follow it).
+    let insertAt = 0;
+    tests.forEach((test, index) => {
+      if (test.state !== NOT_RUN_STATE) insertAt = index + 1;
+    });
+    tests.splice(insertAt, 0, unlabeledRow);
   }
 
   return tests;

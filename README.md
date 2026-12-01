@@ -285,6 +285,8 @@ module.exports = {
 
 `not run` gets its own `# not run tests` count in the header. It is not counted as skipped. The count only appears when a report has `not run` rows, so Cypress and Playwright reports look the same as before. In the Google Sheet, `not run` uses the same yellow highlight as `skipped`.
 
+Rows stay in the order the steps ran inside each flow (Cypress and Playwright rows are still sorted by test name), so a `not run` row sits right after the failure that blocked it. In the Google Sheet, Maestro reports also get a wider test name and error column, grey italic text on `not run` rows and failed optional checks, and a thick line between flows. Cypress and Playwright Sheets are formatted exactly as before.
+
 If the step logs are missing (no `--test-output-dir`), each flow is reported as one row and a warning is printed. Existing Cypress and Playwright projects need no changes.
 
 ### To Generate Reports In Sheets

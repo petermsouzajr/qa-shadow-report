@@ -1,0 +1,19 @@
+appId: com.oog.health
+name: cancel a booked visit
+---
+- runFlow:
+    file: ../../common/login.yaml
+- tapOn: "Upcoming visits"
+- assertVisible:
+    text: "Visit on Dec 12"
+    label: "[Appointments][regression][C5201] lists the upcoming visit"
+- runFlow:
+    when:
+      visible:
+        text: "Reschedule instead?"
+    file: ../../common/dismiss-prompt.yaml
+    label: "[Appointments][regression][C5202] dismisses the reschedule prompt when shown"
+- tapOn: "Cancel visit"
+- assertVisible:
+    text: "Visit cancelled"
+    label: "[Appointments][smoke][C5203] confirms the cancellation"
