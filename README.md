@@ -224,6 +224,8 @@ In this example, running npm run playwright-test will:
 
 qa-shadow-report reads [Maestro](https://maestro.dev) flow results. A Maestro flow is usually one long journey, so by default each **labeled step** becomes its own row. That gives you one row per case ID, the same as a Cypress or Playwright test.
 
+**It works with no changes to your flows, and gets better with labels.** With no labels at all, each flow is one row, so you get a basic report on day one. Every label you add turns one step into its own row with its own team, category and case ID. You can start with none and label only the checks you care about most.
+
 **1. Label the steps you want as rows.** Use Maestro's `label:` field with the same `[tags]` you would put in a Cypress or Playwright title: team, category, and a case ID such as `[C1043]`.
 
 ```yaml
@@ -271,6 +273,15 @@ module.exports = {
   csvDownloadsPath: './downloads',
 };
 ```
+
+**Tips for writing flows that report well**
+
+- Everything here uses normal Maestro features (`label:`, `optional:`, `runFlow`, folders, the JUnit report). The only extra work is adding `[Team][category][Case ID]` tags to the labels you want as rows, the same tags you would put in a Cypress or Playwright title.
+- Keep one flow per behavior, and put shared setup (log in, seed data) in a `runFlow` subflow. Labels inside a subflow are ignored, so keep the checks you want reported in the main flow.
+- Label every check you want to track. An unlabeled step that fails still gets a failed row, but it has no case ID, and its category is blank when the flow's labels use different categories.
+- Use `optional: true` only for checks that really are optional. A failed optional check is still shown as failed, so a soft check is tracked and not hidden.
+- Keep Maestro's output folder (`--test-output-dir`) next to the JUnit report. Both are needed for step-level rows and `not run` rows.
+- Windows and Linux paths are both understood, so a report generated on one system can be processed on the other.
 
 **How step states are reported**
 

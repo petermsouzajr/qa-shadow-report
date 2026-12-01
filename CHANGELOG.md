@@ -7,6 +7,7 @@
 - New `not run` state for steps blocked by an earlier failure, with a `# not run tests` header count. The count only appears when such rows exist.
 - Optional config fields: `maestroReport`, `maestroOutputDir`, `maestroFlowsDir`. `testData` is not required for Maestro.
 - `qasr-setup` offers Maestro (`ms`).
+- README: a note that Maestro works with no changes to flows and improves with labels, plus tips for writing flows that report well.
 
 ### Changed
 - Maestro rows stay in step order inside each flow instead of being sorted by test name, and the extra `unlabeled step failed` row sits where the step failed, before the `not run` rows it blocked. Cypress and Playwright rows are still sorted by test name.
