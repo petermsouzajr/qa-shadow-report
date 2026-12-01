@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" tests="8" failures="3" time="155.769" timestamp="2026-11-18T09:30:13">
+    <testcase id="book a video visit" name="book a video visit" classname="book a video visit" file="maestro/mobile/appointments/book-visit.yaml" time="14.591" timestamp="2026-11-18T09:30:13" status="SUCCESS"/>
+    <testcase id="cancel a booked visit" name="cancel a booked visit" classname="cancel a booked visit" file="maestro/mobile/appointments/cancel-visit.yaml" time="12.176" timestamp="2026-11-18T09:30:31" status="SUCCESS"/>
+    <testcase id="add a medication" name="add a medication" classname="add a medication" file="maestro/mobile/medications/add-medication.yaml" time="31.152" timestamp="2026-11-18T09:30:46" status="SUCCESS"/>
+    <testcase id="request a refill" name="request a refill" classname="request a refill" file="maestro/mobile/medications/refill-request.yaml" time="29.813" timestamp="2026-11-18T09:31:21" status="ERROR">
+      <failure>Assertion is false: "Refill requested" is visible</failure>
+    </testcase>
+    <testcase id="log in with a saved account" name="log in with a saved account" classname="log in with a saved account" file="maestro/mobile/onboarding/login.yaml" time="4.968" timestamp="2026-11-18T09:31:54" status="SUCCESS"/>
+    <testcase id="sign up with email" name="sign up with email" classname="sign up with email" file="maestro/mobile/onboarding/sign-up.yaml" time="22.376" timestamp="2026-11-18T09:32:02" status="ERROR">
+      <failure>Element not found: Id matching regex: continue_button</failure>
+    </testcase>
+    <testcase id="edit profile details" name="edit profile details" classname="edit profile details" file="maestro/mobile/profile/edit-profile.yaml" time="9.671" timestamp="2026-11-18T09:32:28" status="SUCCESS">
+      <properties>
+        <property name="team" value="Profile"/>
+        <property name="caseId" value="C6100"/>
+        <property name="tags" value="smoke"/>
+      </properties>
+    </testcase>
+    <testcase id="change notification settings" name="change notification settings" classname="change notification settings" file="maestro/mobile/profile/notification-settings.yaml" time="31.022" timestamp="2026-11-18T09:32:41" status="ERROR">
+      <failure>Element not found: Text matching regex: Allow reminders</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

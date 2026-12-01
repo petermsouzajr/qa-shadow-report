@@ -1,0 +1,434 @@
+[
+  {
+    "command": {
+      "defineVariablesCommand": {
+        "env": {
+          "MAESTRO_FILENAME": "cancel-visit",
+          "MAESTRO_DEVICE_UDID": "emulator-5554",
+          "MAESTRO_SHARD_ID": "1",
+          "MAESTRO_SHARD_INDEX": "0"
+        },
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994231001,
+      "duration": 1,
+      "sequenceNumber": 0,
+      "depth": 0,
+      "evaluatedCommand": {
+        "defineVariablesCommand": {
+          "env": {
+            "MAESTRO_FILENAME": "cancel-visit",
+            "MAESTRO_DEVICE_UDID": "emulator-5554",
+            "MAESTRO_SHARD_ID": "1",
+            "MAESTRO_SHARD_INDEX": "0"
+          },
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "applyConfigurationCommand": {
+        "config": {
+          "appId": "com.oog.health",
+          "name": "cancel a booked visit"
+        },
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994231002,
+      "duration": 0,
+      "sequenceNumber": 1,
+      "depth": 0,
+      "evaluatedCommand": {
+        "applyConfigurationCommand": {
+          "config": {
+            "appId": "com.oog.health",
+            "name": "cancel a booked visit"
+          },
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "runFlowCommand": {
+        "commands": [
+          {
+            "launchAppCommand": {
+              "appId": "com.oog.health",
+              "optional": false
+            }
+          },
+          {
+            "inputTextCommand": {
+              "text": "sam.rivera@oog.test",
+              "optional": false
+            }
+          },
+          {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Log in",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "Home",
+                  "optional": false
+                }
+              },
+              "label": "[Onboarding][smoke][C9001] subflow label",
+              "optional": false
+            }
+          }
+        ],
+        "sourceDescription": "../../common/login.yaml",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994231002,
+      "duration": 7300,
+      "sequenceNumber": 2,
+      "depth": 0,
+      "evaluatedCommand": {
+        "runFlowCommand": {
+          "commands": [
+            {
+              "launchAppCommand": {
+                "appId": "com.oog.health",
+                "optional": false
+              }
+            },
+            {
+              "inputTextCommand": {
+                "text": "sam.rivera@oog.test",
+                "optional": false
+              }
+            },
+            {
+              "tapOnElement": {
+                "selector": {
+                  "textRegex": "Log in",
+                  "optional": false
+                },
+                "retryIfNoChange": false,
+                "waitUntilVisible": false,
+                "longPress": false,
+                "optional": false
+              }
+            },
+            {
+              "assertConditionCommand": {
+                "condition": {
+                  "visible": {
+                    "textRegex": "Home",
+                    "optional": false
+                  }
+                },
+                "label": "[Onboarding][smoke][C9001] subflow label",
+                "optional": false
+              }
+            }
+          ],
+          "sourceDescription": "../../common/login.yaml",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "launchAppCommand": {
+        "appId": "com.oog.health",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994231002,
+      "duration": 2300,
+      "sequenceNumber": 3,
+      "depth": 1,
+      "evaluatedCommand": {
+        "launchAppCommand": {
+          "appId": "com.oog.health",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "inputTextCommand": {
+        "text": "sam.rivera@oog.test",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994233302,
+      "duration": 610,
+      "sequenceNumber": 4,
+      "depth": 1,
+      "evaluatedCommand": {
+        "inputTextCommand": {
+          "text": "sam.rivera@oog.test",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "tapOnElement": {
+        "selector": {
+          "textRegex": "Log in",
+          "optional": false
+        },
+        "retryIfNoChange": false,
+        "waitUntilVisible": false,
+        "longPress": false,
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994233912,
+      "duration": 1750,
+      "sequenceNumber": 5,
+      "depth": 1,
+      "evaluatedCommand": {
+        "tapOnElement": {
+          "selector": {
+            "textRegex": "Log in",
+            "optional": false
+          },
+          "retryIfNoChange": false,
+          "waitUntilVisible": false,
+          "longPress": false,
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "assertConditionCommand": {
+        "condition": {
+          "visible": {
+            "textRegex": "Home",
+            "optional": false
+          }
+        },
+        "label": "[Onboarding][smoke][C9001] subflow label",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994235662,
+      "duration": 420,
+      "sequenceNumber": 6,
+      "depth": 1,
+      "evaluatedCommand": {
+        "assertConditionCommand": {
+          "condition": {
+            "visible": {
+              "textRegex": "Home",
+              "optional": false
+            }
+          },
+          "label": "[Onboarding][smoke][C9001] subflow label",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "tapOnElement": {
+        "selector": {
+          "textRegex": "Upcoming visits",
+          "optional": false
+        },
+        "retryIfNoChange": false,
+        "waitUntilVisible": false,
+        "longPress": false,
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994238302,
+      "duration": 1900,
+      "sequenceNumber": 7,
+      "depth": 0,
+      "evaluatedCommand": {
+        "tapOnElement": {
+          "selector": {
+            "textRegex": "Upcoming visits",
+            "optional": false
+          },
+          "retryIfNoChange": false,
+          "waitUntilVisible": false,
+          "longPress": false,
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "assertConditionCommand": {
+        "condition": {
+          "visible": {
+            "textRegex": "Visit on Dec 12",
+            "optional": false
+          }
+        },
+        "label": "[Appointments][regression][C5201] lists the upcoming visit",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994240202,
+      "duration": 533,
+      "sequenceNumber": 8,
+      "depth": 0,
+      "evaluatedCommand": {
+        "assertConditionCommand": {
+          "condition": {
+            "visible": {
+              "textRegex": "Visit on Dec 12",
+              "optional": false
+            }
+          },
+          "label": "[Appointments][regression][C5201] lists the upcoming visit",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "runFlowCommand": {
+        "commands": [],
+        "condition": {
+          "visible": {
+            "textRegex": "Reschedule instead?",
+            "optional": false
+          }
+        },
+        "sourceDescription": "../../common/dismiss-prompt.yaml",
+        "label": "[Appointments][regression][C5202] dismisses the reschedule prompt when shown",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "SKIPPED",
+      "timestamp": 1794994240735,
+      "duration": 0,
+      "sequenceNumber": 9,
+      "depth": 0,
+      "evaluatedCommand": {
+        "runFlowCommand": {
+          "commands": [],
+          "condition": {
+            "visible": {
+              "textRegex": "Reschedule instead?",
+              "optional": false
+            }
+          },
+          "sourceDescription": "../../common/dismiss-prompt.yaml",
+          "label": "[Appointments][regression][C5202] dismisses the reschedule prompt when shown",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "tapOnElement": {
+        "selector": {
+          "textRegex": "Cancel visit",
+          "optional": false
+        },
+        "retryIfNoChange": false,
+        "waitUntilVisible": false,
+        "longPress": false,
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994240735,
+      "duration": 1650,
+      "sequenceNumber": 10,
+      "depth": 0,
+      "evaluatedCommand": {
+        "tapOnElement": {
+          "selector": {
+            "textRegex": "Cancel visit",
+            "optional": false
+          },
+          "retryIfNoChange": false,
+          "waitUntilVisible": false,
+          "longPress": false,
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "assertConditionCommand": {
+        "condition": {
+          "visible": {
+            "textRegex": "Visit cancelled",
+            "optional": false
+          }
+        },
+        "label": "[Appointments][smoke][C5203] confirms the cancellation",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994242385,
+      "duration": 702,
+      "sequenceNumber": 11,
+      "depth": 0,
+      "evaluatedCommand": {
+        "assertConditionCommand": {
+          "condition": {
+            "visible": {
+              "textRegex": "Visit cancelled",
+              "optional": false
+            }
+          },
+          "label": "[Appointments][smoke][C5203] confirms the cancellation",
+          "optional": false
+        }
+      }
+    }
+  }
+]

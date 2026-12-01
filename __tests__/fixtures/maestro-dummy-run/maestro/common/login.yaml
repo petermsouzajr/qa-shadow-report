@@ -1,0 +1,8 @@
+appId: com.oog.health
+---
+- launchApp
+- inputText: "sam.rivera@oog.test"
+- tapOn: "Log in"
+- assertVisible:
+    text: "Home"
+    label: "[Onboarding][smoke][C9001] subflow label"

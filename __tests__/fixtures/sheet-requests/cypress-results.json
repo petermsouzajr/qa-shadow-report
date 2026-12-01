@@ -1,0 +1,50 @@
+{
+  "stats": { "suites": 2, "tests": 5, "passes": 3, "failures": 1, "pending": 1 },
+  "results": [
+    {
+      "uuid": "r1",
+      "title": "",
+      "fullFile": "cypress/e2e/ui/cart/shopping.cy.js",
+      "file": "cypress/e2e/ui/cart/shopping.cy.js",
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "s1",
+          "title": "Shopping cart",
+          "fullFile": "cypress/e2e/ui/cart/shopping.cy.js",
+          "file": "cypress/e2e/ui/cart/shopping.cy.js",
+          "tests": [
+            { "title": "adds an item", "fullTitle": "Shopping cart [Cart][smoke][C101] adds an item", "timedOut": false, "duration": 812, "state": "passed", "speed": "fast", "pass": true, "fail": false, "pending": false, "err": {}, "isHook": false, "skipped": false },
+            { "title": "removes an item", "fullTitle": "Shopping cart [Cart][regression][C102] removes an item", "timedOut": false, "duration": 4120, "state": "failed", "speed": "slow", "pass": false, "fail": true, "pending": false, "err": { "message": "AssertionError: expected 1 to equal 0" }, "isHook": false, "skipped": false },
+            { "title": "applies a coupon", "fullTitle": "Shopping cart [Cart][regression][C103] applies a coupon", "timedOut": false, "duration": 0, "state": "pending", "speed": null, "pass": false, "fail": false, "pending": true, "err": {}, "isHook": false, "skipped": false }
+          ],
+          "suites": [],
+          "passes": [], "failures": [], "pending": [], "skipped": [], "duration": 4932, "root": false, "rootEmpty": false
+        }
+      ],
+      "passes": [], "failures": [], "pending": [], "skipped": [], "duration": 4932, "root": true, "rootEmpty": true
+    },
+    {
+      "uuid": "r2",
+      "title": "",
+      "fullFile": "cypress/e2e/api/login/login.cy.js",
+      "file": "cypress/e2e/api/login/login.cy.js",
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "s2",
+          "title": "Login",
+          "fullFile": "cypress/e2e/api/login/login.cy.js",
+          "file": "cypress/e2e/api/login/login.cy.js",
+          "tests": [
+            { "title": "accepts valid credentials", "fullTitle": "Login [Auth][smoke][C201] accepts valid credentials", "timedOut": false, "duration": 301, "state": "passed", "speed": "fast", "pass": true, "fail": false, "pending": false, "err": {}, "isHook": false, "skipped": false },
+            { "title": "locks after 5 attempts", "fullTitle": "Login [Auth][regression][C202] locks after 5 attempts", "timedOut": false, "duration": 1500, "state": "passed", "speed": "medium", "pass": true, "fail": false, "pending": false, "err": {}, "isHook": false, "skipped": false }
+          ],
+          "suites": [],
+          "passes": [], "failures": [], "pending": [], "skipped": [], "duration": 1801, "root": false, "rootEmpty": false
+        }
+      ],
+      "passes": [], "failures": [], "pending": [], "skipped": [], "duration": 1801, "root": true, "rootEmpty": true
+    }
+  ]
+}

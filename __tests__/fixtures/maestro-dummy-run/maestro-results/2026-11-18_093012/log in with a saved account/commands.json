@@ -1,0 +1,247 @@
+[
+  {
+    "command": {
+      "defineVariablesCommand": {
+        "env": {
+          "MAESTRO_FILENAME": "login",
+          "MAESTRO_DEVICE_UDID": "emulator-5554",
+          "MAESTRO_SHARD_ID": "1",
+          "MAESTRO_SHARD_INDEX": "0"
+        },
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994314372,
+      "duration": 1,
+      "sequenceNumber": 0,
+      "depth": 0,
+      "evaluatedCommand": {
+        "defineVariablesCommand": {
+          "env": {
+            "MAESTRO_FILENAME": "login",
+            "MAESTRO_DEVICE_UDID": "emulator-5554",
+            "MAESTRO_SHARD_ID": "1",
+            "MAESTRO_SHARD_INDEX": "0"
+          },
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "applyConfigurationCommand": {
+        "config": {
+          "appId": "com.oog.health",
+          "name": "log in with a saved account"
+        },
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994314373,
+      "duration": 0,
+      "sequenceNumber": 1,
+      "depth": 0,
+      "evaluatedCommand": {
+        "applyConfigurationCommand": {
+          "config": {
+            "appId": "com.oog.health",
+            "name": "log in with a saved account"
+          },
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "runFlowCommand": {
+        "commands": [
+          {
+            "launchAppCommand": {
+              "appId": "com.oog.health",
+              "clearState": true,
+              "optional": false
+            }
+          },
+          {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "Welcome",
+                  "optional": false
+                }
+              },
+              "label": "[Onboarding][smoke][C9002] subflow label",
+              "optional": false
+            }
+          }
+        ],
+        "sourceDescription": "../../common/launch-clean.yaml",
+        "label": "[Onboarding][smoke][C3010] launches a clean app",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994314373,
+      "duration": 3560,
+      "sequenceNumber": 2,
+      "depth": 0,
+      "evaluatedCommand": {
+        "runFlowCommand": {
+          "commands": [
+            {
+              "launchAppCommand": {
+                "appId": "com.oog.health",
+                "clearState": true,
+                "optional": false
+              }
+            },
+            {
+              "assertConditionCommand": {
+                "condition": {
+                  "visible": {
+                    "textRegex": "Welcome",
+                    "optional": false
+                  }
+                },
+                "label": "[Onboarding][smoke][C9002] subflow label",
+                "optional": false
+              }
+            }
+          ],
+          "sourceDescription": "../../common/launch-clean.yaml",
+          "label": "[Onboarding][smoke][C3010] launches a clean app",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "launchAppCommand": {
+        "appId": "com.oog.health",
+        "clearState": true,
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994314373,
+      "duration": 3100,
+      "sequenceNumber": 3,
+      "depth": 1,
+      "evaluatedCommand": {
+        "launchAppCommand": {
+          "appId": "com.oog.health",
+          "clearState": true,
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "assertConditionCommand": {
+        "condition": {
+          "visible": {
+            "textRegex": "Welcome",
+            "optional": false
+          }
+        },
+        "label": "[Onboarding][smoke][C9002] subflow label",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994317473,
+      "duration": 390,
+      "sequenceNumber": 4,
+      "depth": 1,
+      "evaluatedCommand": {
+        "assertConditionCommand": {
+          "condition": {
+            "visible": {
+              "textRegex": "Welcome",
+              "optional": false
+            }
+          },
+          "label": "[Onboarding][smoke][C9002] subflow label",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "assertConditionCommand": {
+        "condition": {
+          "visible": {
+            "textRegex": "Welcome back, Sam",
+            "optional": false
+          }
+        },
+        "label": "[Onboarding][smoke][C3011] greets the returning user",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994317933,
+      "duration": 940,
+      "sequenceNumber": 5,
+      "depth": 0,
+      "evaluatedCommand": {
+        "assertConditionCommand": {
+          "condition": {
+            "visible": {
+              "textRegex": "Welcome back, Sam",
+              "optional": false
+            }
+          },
+          "label": "[Onboarding][smoke][C3011] greets the returning user",
+          "optional": false
+        }
+      }
+    }
+  },
+  {
+    "command": {
+      "assertConditionCommand": {
+        "condition": {
+          "visible": {
+            "textRegex": "Use Face ID",
+            "optional": false
+          }
+        },
+        "label": "[Onboarding][regression][C3012] offers biometric login",
+        "optional": false
+      }
+    },
+    "metadata": {
+      "status": "COMPLETED",
+      "timestamp": 1794994318873,
+      "duration": 377,
+      "sequenceNumber": 6,
+      "depth": 0,
+      "evaluatedCommand": {
+        "assertConditionCommand": {
+          "condition": {
+            "visible": {
+              "textRegex": "Use Face ID",
+              "optional": false
+            }
+          },
+          "label": "[Onboarding][regression][C3012] offers biometric login",
+          "optional": false
+        }
+      }
+    }
+  }
+]
