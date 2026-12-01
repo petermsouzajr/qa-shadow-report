@@ -15,6 +15,7 @@ export default {
     '/node_modules/',
     '/cypress-example/',
     '/playwright-example/',
+    '/playwright-repro/',
   ],
   transform: {},
 };
