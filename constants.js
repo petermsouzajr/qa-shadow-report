@@ -203,9 +203,11 @@ export const TEST_DATA = (cypress) => {
   return testData;
 };
 
-// Define the formula template for daily report header metrics.
+// Daily team/category/type header metrics. {passedTokenCount} and {tokenCount}
+// are filled with SUMPRODUCT/REGEXMATCH formulas that match a whole
+// comma-separated token (so "api" does not also count "api-gateway").
 export const FORMULA_TEMPLATES = [
-  '=COUNTIFS({subjectColumn}{headerRowIndex}:{subjectColumn}{totalNumberOfRows}, "*{type}*", {stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "passed")&" of "&COUNTIFS({subjectColumn}{headerRowIndex}:{subjectColumn}{totalNumberOfRows}, "*{type}*")&"  -  "&"("&ROUND(COUNTIFS({subjectColumn}{headerRowIndex}:{subjectColumn}{totalNumberOfRows}, "*{type}*", {stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "passed")/(COUNTIFS({subjectColumn}{headerRowIndex}:{subjectColumn}{totalNumberOfRows}, "*{type}*")) * 100)&"%)"',
+  '={passedTokenCount}&" of "&{tokenCount}&"  -  "&"("&ROUND({passedTokenCount}/({tokenCount}) * 100)&"%)"',
   '=COUNTIFS({stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "*{type}*")&" ("&ROUND(COUNTIFS({stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "*{type}*")/{bodyRowCount} * 100)&"%)"',
   '=COUNTIFS({stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "<>*passed*", {stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "<>*failed*", {stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "<>*flaky*")&" ("&ROUND(COUNTIFS({stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "<>*passed*", {stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "<>*failed*", {stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows}, "<>*flaky*")/{bodyRowCount} * 100)&"%)"',
   '=ROWS({stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows})',
