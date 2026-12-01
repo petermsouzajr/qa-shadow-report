@@ -28,16 +28,22 @@ export const processTestSuites = async (results, playwright) => {
 
   try {
     const payloadEntriesPromises = results.map(async (result) => {
-      // If there are tests at the result level, process them
+      const payloads = [];
+      // File-level Playwright tests live on the result; described tests live in suites.
+      // Process both so neither group is dropped.
       if (result.tests && result.tests.length > 0) {
-        return Promise.all(
+        const rootPayloads = await Promise.all(
           result.tests.map((test) =>
             constructReportPayloadEntry(result, test, playwright)
           )
         );
+        payloads.push(...rootPayloads);
       }
-      // Otherwise, process the suites
-      return processSuite(result.suites, result);
+      if (result.suites && result.suites.length > 0) {
+        const nestedPayloads = await processSuite(result.suites, result);
+        payloads.push(...nestedPayloads);
+      }
+      return payloads;
     });
 
     const nestedPayloadEntries = await Promise.all(payloadEntriesPromises);

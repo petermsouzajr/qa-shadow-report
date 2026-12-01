@@ -277,6 +277,8 @@ const proceedWithFrameworkSpecificInstructions = (framework) => {
 
 const updateIsConfiguredFile = (isConfigured) => {
   try {
+    // Rewrites the first matching return in configuredStatus.js. That file
+    // keeps a dedicated flag helper so this string replace stays safe.
     const content = fs.readFileSync(isConfiguredFilePath, 'utf8');
     const searchValue = isConfigured ? 'return false;' : 'return true;';
     const replaceValue = isConfigured ? 'return true;' : 'return false;';

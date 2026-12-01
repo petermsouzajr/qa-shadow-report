@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 
 const originalArgv = process.argv;
 const originalCI = process.env.CI;
+const originalIsTTY = process.stdin.isTTY;
 
 const isProcessExit = (error) =>
   typeof error?.message === 'string' && error.message.startsWith('process.exit:');
@@ -10,11 +11,15 @@ const throwProcessExit = (code) => {
   throw new Error(`process.exit:${code}`);
 };
 
-const loadCli = async ({ args = [], configured = true, keyFile = 'key.json', sheetId = 'sheet-id', ci = undefined, dailyError, spawnError = false } = {}) => {
+const loadCli = async ({ args = [], configured = true, keyFile = 'key.json', sheetId = 'sheet-id', ci = undefined, dailyError, spawnError = false, isTTY = true } = {}) => {
   jest.resetModules();
   process.argv = ['node', 'cli.js', ...args];
   if (ci === undefined) delete process.env.CI;
   else process.env.CI = ci;
+  Object.defineProperty(process.stdin, 'isTTY', {
+    configurable: true,
+    value: isTTY,
+  });
 
   const exit = jest.spyOn(process, 'exit').mockImplementation(throwProcessExit);
   const child = { handlers: {} };
@@ -69,6 +74,10 @@ afterEach(() => {
   process.argv = originalArgv;
   if (originalCI === undefined) delete process.env.CI;
   else process.env.CI = originalCI;
+  Object.defineProperty(process.stdin, 'isTTY', {
+    configurable: true,
+    value: originalIsTTY,
+  });
   jest.restoreAllMocks();
 });
 
@@ -130,13 +139,52 @@ describe('cliMain boundaries', () => {
     expect(weekly).not.toHaveBeenCalled();
   });
 
-  it('starts post-install when the project is not configured', async () => {
+  it('starts post-install in an interactive terminal when there is no config and no args', async () => {
+    const { spawn } = await loadCli({ args: [], configured: false, isTTY: true });
+    expect(spawn).toHaveBeenCalledWith(
+      'node',
+      [expect.stringMatching(/scripts\/postInstall\.js$/)],
+      { stdio: 'inherit' }
+    );
+  });
+
+  it('starts post-install when the project is not configured in an interactive terminal', async () => {
     const { spawn } = await loadCli({ args: ['cypress'], configured: false });
     expect(spawn).toHaveBeenCalledWith(
       'node',
       [expect.stringMatching(/scripts\/postInstall\.js$/)],
       { stdio: 'inherit' }
     );
+  });
+
+  it('does not start post-install when stdin is not a TTY', async () => {
+    const { spawn, daily } = await loadCli({
+      args: ['todays-report', 'playwright', '--csv'],
+      configured: false,
+      isTTY: false,
+    });
+    expect(spawn).not.toHaveBeenCalled();
+    expect(daily).toHaveBeenCalled();
+  });
+
+  it('does not start post-install when a framework and --csv are passed', async () => {
+    const { spawn, daily } = await loadCli({
+      args: ['todays-report', 'playwright', '--csv'],
+      configured: false,
+      isTTY: true,
+    });
+    expect(spawn).not.toHaveBeenCalled();
+    expect(daily).toHaveBeenCalled();
+  });
+
+  it('skips post-install in CI even when the project is not configured', async () => {
+    const { spawn, daily } = await loadCli({
+      args: ['todays-report', 'cypress'],
+      configured: false,
+      ci: 'true',
+    });
+    expect(spawn).not.toHaveBeenCalled();
+    expect(daily).toHaveBeenCalled();
   });
 
   it('exits when the post-install process fails to start', async () => {
