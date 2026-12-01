@@ -30,6 +30,30 @@ export const extractAreaFromFullFile = async (fullFile, testTypesAvailable) => {
   return area;
 };
 
+
+/**
+ * Returns native Playwright tags from a converted test, with a leading '@' removed.
+ * @param {Object} test - The test object, which may include a tags array.
+ * @returns {Array<string>} Normalized tag names.
+ */
+const nativeTagsFromTest = (test) => {
+  if (!test || !Array.isArray(test.tags)) {
+    return [];
+  }
+  return test.tags
+    .filter((tag) => typeof tag === 'string' && tag.trim() !== '')
+    .map((tag) => tag.replace(/^@/, ''));
+};
+
+/**
+ * Finds the first configured name that matches a tag, case-insensitive.
+ * @param {string} tag - A normalized tag (no leading '@').
+ * @param {Array<string>} names - Configured team or category names.
+ * @returns {string|undefined} The configured name, or undefined if none match.
+ */
+const findConfiguredName = (tag, names) =>
+  names.find((name) => name.toLowerCase() === tag.toLowerCase());
+
 /**
  * Extracts the category from the test title based on available purpose types.
  *
@@ -64,6 +88,14 @@ export const extractCategoryFromTest = (test, testCategoriesAvailable) => {
       if (testCategoriesAvailable.includes(extractedCategory)) {
         categories.push(extractedCategory);
       }
+    }
+  }
+
+  // Native Playwright tags ({ tag: ['@smoke'] }) are stored on test.tags.
+  for (const tag of nativeTagsFromTest(test)) {
+    const configured = findConfiguredName(tag, testCategoriesAvailable);
+    if (configured && !categories.includes(configured)) {
+      categories.push(configured);
     }
   }
 
@@ -137,7 +169,21 @@ export const extractTeamNameFromTest = (test, allTeamNames) => {
   const teamNameRegex = new RegExp(teamNamesPattern, 'i');
 
   const teamNameMatch = test.fullTitle.match(teamNameRegex);
-  return teamNameMatch ? teamNameMatch[1] : '';
+  if (teamNameMatch) {
+    return teamNameMatch[1];
+  }
+
+  // Fall back to native Playwright tags when the title has no [team] marker.
+  // If both the describe title and the test title have a team, the first
+  // title match still wins (existing behavior).
+  for (const tag of nativeTagsFromTest(test)) {
+    const configured = findConfiguredName(tag, allTeamNames);
+    if (configured) {
+      return configured;
+    }
+  }
+
+  return '';
 };
 
 /**

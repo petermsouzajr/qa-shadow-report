@@ -202,6 +202,30 @@ describe('Extraction Functions', () => {
       );
       expect(result).toEqual('');
     });
+
+    it('should extract categories from native Playwright tags', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'a tagged test', tags: ['@smoke', 'regression'] },
+        ['smoke', 'regression', 'sanity']
+      );
+      expect(result).toEqual('smoke,regression');
+    });
+
+    it('should combine title bracket categories with native Playwright tags', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'a test [smoke]', tags: ['regression'] },
+        ['smoke', 'regression']
+      );
+      expect(result).toEqual('smoke,regression');
+    });
+
+    it('should ignore native tags that are not in the configured category list', () => {
+      const result = extractCategoryFromTest(
+        { fullTitle: 'a tagged test', tags: ['@unknown', 'not-a-category'] },
+        ['smoke', 'regression']
+      );
+      expect(result).toEqual('');
+    });
   });
 
   describe('extractSpecFromFullFile', () => {
@@ -301,6 +325,22 @@ describe('Extraction Functions', () => {
       expect(() =>
         extractTeamNameFromTest({ fullTitle: 'Test' }, 'not an array')
       ).toThrow('The "allTeamNames" must be an array of strings.');
+    });
+
+    it('should extract the team from native Playwright tags', () => {
+      const result = extractTeamNameFromTest(
+        { fullTitle: 'a tagged test', tags: ['@billing'] },
+        ['billing', 'platform']
+      );
+      expect(result).toEqual('billing');
+    });
+
+    it('should prefer a [team] in the title over a native Playwright tag', () => {
+      const result = extractTeamNameFromTest(
+        { fullTitle: 'outer [platform] a tagged test', tags: ['@billing'] },
+        ['billing', 'platform']
+      );
+      expect(result).toEqual('platform');
     });
   });
 
