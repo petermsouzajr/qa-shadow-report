@@ -323,7 +323,7 @@ export const CSV_DOWNLOADS_PATH = () => {
   const projectRoot = projectRootPath;
   const framework = detectFramework();
 
-  let downloadsPath =
+  const downloadsPath =
     getActiveShadowConfig() &&
     typeof getActiveShadowConfig().csvDownloadsPath === 'string'
       ? path.resolve(projectRoot, getActiveShadowConfig().csvDownloadsPath) // Use the user-specified path
@@ -332,17 +332,16 @@ export const CSV_DOWNLOADS_PATH = () => {
   return getCachedOrCompute('csvDownloadsPath', () => {
     const hasCustomTypes =
       getActiveShadowConfig() &&
-      Array.isArray(getActiveShadowConfig().csvDownloadsPath) &&
-      getActiveShadowConfig().csvDownloadsPath.length > 0;
+      typeof getActiveShadowConfig().csvDownloadsPath === 'string' &&
+      getActiveShadowConfig().csvDownloadsPath.trim() !== '';
 
     if (hasCustomTypes) {
-      downloadsPath = getActiveShadowConfig().csvDownloadsPath;
       console.info(
         chalk.green(
           `downloading CSV to custom downloads folder path ${downloadsPath}.`
         )
       );
-      return getActiveShadowConfig().csvDownloadsPath;
+      return downloadsPath;
     } else {
       console.info(chalk.blue('Using default downloads folder.'));
     }

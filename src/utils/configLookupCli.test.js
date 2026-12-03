@@ -57,6 +57,10 @@ describe('CLI config lookup from a folder with no package.json', () => {
     expect(output).toContain('Using custom team names list');
     expect(output).not.toContain('Maestro JUnit report not found');
     // One flow without labels is one row, and the CSV lands in the custom folder here.
+    expect(output).toContain(
+      `custom downloads folder path ${path.join(dir, 'qa-shadow-reports')}`
+    );
+    expect(output).not.toContain('Using default downloads folder');
     expect(result.status).toBe(0);
     const outDir = path.join(dir, 'qa-shadow-reports');
     expect(fs.existsSync(outDir)).toBe(true);

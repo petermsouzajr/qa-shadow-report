@@ -287,6 +287,24 @@ describe('getFormulas', () => {
     });
   });
 
+  describe('error cause', () => {
+    it('keeps the original reason and error when formula generation fails', () => {
+      helpers.buildFormulas.mockImplementationOnce(() => {
+        throw new Error('Total number of rows is wrong');
+      });
+      let caught;
+      try {
+        getFormulas('unit', 10, 3, 8, 'A', 'B');
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught.message).toMatch(/^Failed to generate formulas: .+/);
+      expect(caught.cause).toBeInstanceOf(Error);
+      expect(caught.cause.message).toBe('Total number of rows is wrong');
+      expect(caught.message).toContain(caught.cause.message);
+    });
+  });
+
   // Performance Tests
   describe('Performance', () => {
     it('should generate formulas efficiently for large datasets', () => {

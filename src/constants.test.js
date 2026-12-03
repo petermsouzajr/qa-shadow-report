@@ -115,3 +115,36 @@ describe('Constants (canonical root via src re-export)', () => {
     });
   });
 });
+
+describe('CSV_DOWNLOADS_PATH messages', () => {
+  const previous = globalThis.shadowConfigDetails;
+  let infoSpy;
+  beforeEach(() => {
+    infoSpy = jest.spyOn(console, 'info').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    infoSpy.mockRestore();
+    globalThis.shadowConfigDetails = previous;
+  });
+
+  it('says "custom downloads folder" when csvDownloadsPath is a string', async () => {
+    const { CSV_DOWNLOADS_PATH } = await import('../constants.js');
+    globalThis.shadowConfigDetails = { csvDownloadsPath: './qa-shadow-reports' };
+    const result = CSV_DOWNLOADS_PATH();
+    const printed = infoSpy.mock.calls.flat().join('\n');
+    expect(printed).toContain('custom downloads folder path');
+    expect(printed).not.toContain('Using default downloads folder');
+    expect(result.endsWith('qa-shadow-reports')).toBe(true);
+    expect(result).toMatch(/^([A-Za-z]:)?[\\/]/); // resolved to an absolute path
+  });
+
+  it('says "Using default downloads folder" when it is not set', async () => {
+    const { CSV_DOWNLOADS_PATH } = await import('../constants.js');
+    globalThis.shadowConfigDetails = { teamNames: ['a'] };
+    const result = CSV_DOWNLOADS_PATH();
+    expect(infoSpy.mock.calls.flat().join('\n')).toContain(
+      'Using default downloads folder'
+    );
+    expect(result.endsWith('downloads')).toBe(true);
+  });
+});

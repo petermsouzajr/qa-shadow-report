@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixed
+- Google Sheets: a report with exactly one result row no longer fails with "Total number of rows must be an integer greater than header row index." (for example one Playwright test, or one Maestro flow with no labels). A run with zero result rows now prints "No test results were found" and creates no tab.
+- Google Sheets: the header formulas are built and checked before the daily tab is created, and if anything fails after the tab is created it is deleted again. A failed run no longer leaves an empty dated tab that makes later runs skip the day.
+- When today's report already exists, the CLI prints a notice that mentions `--duplicate` instead of silently doing nothing.
+- A failed run now exits with code 1 in Sheets mode too (it did only for `--csv`), so CI shows the failure.
+- The config file is now looked for starting from the folder you run the command in, then from the package folder. This fixes `npx qa-shadow-report maestro` in projects with no `package.json` (Swift/iOS repos). Relative paths in the config (`testData`, `maestroReport`, `maestroOutputDir`, `maestroFlowsDir`, `csvDownloadsPath`) resolve against the folder the config was found in.
+- Error messages for formula problems keep the real reason (`Failed to process header with formulas: <reason>`) and the original error as `cause`.
+- A custom `csvDownloadsPath` now prints "custom downloads folder path ..." instead of "Using default downloads folder."
+
 ## 2.2.0 - 2026-12-01
 
 ### Added
