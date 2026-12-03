@@ -201,6 +201,36 @@ describe('processHeaderWithFormulas', () => {
       ).toThrow('Failed to process header with formulas:');
     });
 
+    it('keeps the real reason and the original error in the final error', () => {
+      const params = createTestParams(
+        [
+          ['# passed tests', '# passed tests'],
+          ['Header3', { 'Header4 passed': 'key' }],
+        ],
+        1,
+        10,
+        8,
+        true
+      );
+      let caught;
+      try {
+        processHeaderWithFormulas(
+          params.headerPayload,
+          params.headerRowIndex,
+          params.totalNumberOfRows,
+          params.bodyRowCount,
+          params.playwright
+        );
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect(caught.message).toMatch(/^Failed to process header with formulas: .+/);
+      expect(caught.message.endsWith(':')).toBe(false);
+      expect(caught.cause).toBeInstanceOf(Error);
+      expect(caught.message).toContain(caught.cause.message);
+    });
+
     it('should throw an error if no formula is found for a key', () => {
       const params = createTestParams(
         [

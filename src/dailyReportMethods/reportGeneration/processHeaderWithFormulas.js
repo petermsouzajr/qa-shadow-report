@@ -76,6 +76,9 @@ export const processHeaderWithFormulas = (
     });
   } catch (error) {
     console.error('Error processing header with formulas:', error);
-    throw new Error('Failed to process header with formulas:');
+    throw new Error(
+      `Failed to process header with formulas: ${error.message}`,
+      { cause: error }
+    );
   }
 };
