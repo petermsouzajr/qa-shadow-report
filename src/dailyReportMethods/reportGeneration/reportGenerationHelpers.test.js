@@ -411,11 +411,11 @@ describe('report generation helpers', () => {
       ).toThrow('Header row index must be a positive integer.');
     });
 
-    it('should throw an error if totalNumberOfRows is not greater than headerRowIndex', () => {
+    it('should throw an error if totalNumberOfRows is smaller than headerRowIndex', () => {
       const params = createTestParams({
         type: 'Unit',
         headerRowIndex: 5,
-        totalNumberOfRows: 5,
+        totalNumberOfRows: 4,
         bodyRowCount: 8,
         subjectColumn: 'A',
         stateColumn: 'B',
@@ -431,7 +431,23 @@ describe('report generation helpers', () => {
           params.stateColumn
         )
       ).toThrow(
-        'Total number of rows must be an integer greater than header row index.'
+        'Total number of rows must be an integer no smaller than the header row index.'
+      );
+    });
+
+    it('builds valid single-row ranges when totalNumberOfRows equals headerRowIndex (one body row)', () => {
+      const formulas = buildFormulas('Unit', 5, 5, 1, 'A', 'B');
+      expect(Object.keys(formulas).length).toBeGreaterThan(0);
+      const text = Object.values(formulas).join('\n');
+      expect(text).toContain('B5:B5');
+      expect(text).toContain('A5:A5');
+      expect(text).not.toContain('{totalNumberOfRows}');
+    });
+
+    it('still rejects zero body rows', () => {
+      expect(() => buildFormulas('Unit', 5, 4, 0, 'A', 'B')).toThrow();
+      expect(() => buildFormulas('Unit', 5, 5, 0, 'A', 'B')).toThrow(
+        'Body row count must be a positive integer.'
       );
     });
 

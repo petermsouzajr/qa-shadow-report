@@ -3,6 +3,7 @@ import {
   batchUpdateMasterSheet,
   writeToSheet,
 } from '../google/googleSheetIntegration/writeToSheet.js';
+import { deleteTab } from '../google/googleSheetIntegration/deleteTab.js';
 import { loadJSON } from '../sharedMethods/dataHandler.js';
 import { getCurrentTime, getTodaysFormattedDate } from './dateFormatting.js';
 import { createMergeQueries } from '../dailyReportMethods/reportGeneration/reportGenerationHelpers.js';
@@ -33,6 +34,35 @@ import { buildMaestroSheetStyles } from './maestroSheetStyles.js';
 import chalk from 'chalk';
 import { processHeaderWithFormulas } from '../dailyReportMethods/reportGeneration/processHeaderWithFormulas.js';
 import { buildDailyPayload } from '../dailyReportMethods/reportGeneration/buildDailyPayload.js';
+
+/**
+ * Best-effort cleanup of a daily tab that was created but not completed.
+ * Never throws, so the original error is the one the caller sees.
+ *
+ * @param {number|string|null|undefined} tabId - Id of the tab, if already known.
+ * @param {string} title - Tab title, used to look the id up when it is not known.
+ */
+const removeHalfBuiltTab = async (tabId, title) => {
+  try {
+    const idToDelete =
+      tabId !== undefined && tabId !== null
+        ? tabId
+        : await getTabIdFromTitle(title);
+    if (idToDelete === undefined || idToDelete === null) {
+      return;
+    }
+    await deleteTab(idToDelete);
+    console.warn(
+      chalk.yellow(`Removed the incomplete "${title}" tab after the error.`)
+    );
+  } catch (cleanupError) {
+    console.warn(
+      chalk.yellow(
+        `Could not remove the incomplete "${title}" tab; delete it by hand or use --duplicate. (${cleanupError.message || cleanupError})`
+      )
+    );
+  }
+};
 
 /**
  * Handles the creation and population of a daily report.
@@ -127,13 +157,26 @@ export const handleDailyReport = async ({
         console.info(noReportMessage);
         return;
       }
-      await createNewTab(todaysTitle);
-      const destinationTabId = await getTabIdFromTitle(todaysTitle);
       const headerRowIndex = fullDailyPayload.headerPayload.length + 1;
       const bodyRowCount = fullDailyPayload.bodyPayload.length;
+      // headerRowIndex is the first body row, so the last body row is
+      // headerRowIndex + bodyRowCount - 1 (equal to headerRowIndex for one row).
       const totalNumberOfRows = headerRowIndex + bodyRowCount - 1;
 
-      await processHeaderWithFormulas(
+      if (bodyRowCount === 0) {
+        // Nothing to report: do not create an empty tab, which would also make
+        // later runs today think the report already exists.
+        console.warn(
+          chalk.yellow(
+            'No test results were found, so no Google Sheets tab was created.'
+          )
+        );
+        return;
+      }
+
+      // Build and validate the formulas BEFORE creating the tab, so a failure here
+      // cannot leave an empty dated tab behind.
+      processHeaderWithFormulas(
         fullDailyPayload.headerPayload,
         headerRowIndex,
         totalNumberOfRows,
@@ -141,97 +184,107 @@ export const handleDailyReport = async ({
         playwright
       );
 
-      const rowMergePayload = createMergeQueries(
-        fullDailyPayload.bodyPayload,
-        headerRowIndex - 1,
-        destinationTabId
-      );
+      await createNewTab(todaysTitle);
+      let destinationTabId;
+      try {
+        destinationTabId = await getTabIdFromTitle(todaysTitle);
 
-      const failedPayload = createConditionalFormattingPayload(
-        destinationTabId,
-        fullDailyPayload,
-        'failed'
-      );
-      const passedPayload = createConditionalFormattingPayload(
-        destinationTabId,
-        fullDailyPayload,
-        'passed'
-      );
-      const skippedPayload = createConditionalFormattingPayload(
-        destinationTabId,
-        fullDailyPayload,
-        'skipped'
-      );
+        const rowMergePayload = createMergeQueries(
+          fullDailyPayload.bodyPayload,
+          headerRowIndex - 1,
+          destinationTabId
+        );
 
-      const combinedPayload = {
-        requests: [
-          ...failedPayload.requests,
-          ...passedPayload.requests,
-          ...skippedPayload.requests,
-        ],
-      };
+        const failedPayload = createConditionalFormattingPayload(
+          destinationTabId,
+          fullDailyPayload,
+          'failed'
+        );
+        const passedPayload = createConditionalFormattingPayload(
+          destinationTabId,
+          fullDailyPayload,
+          'passed'
+        );
+        const skippedPayload = createConditionalFormattingPayload(
+          destinationTabId,
+          fullDailyPayload,
+          'skipped'
+        );
 
-      const frozenRowPayload = await freezeRowsInSheet(
-        destinationTabId,
-        headerRowIndex - 1
-      );
+        const combinedPayload = {
+          requests: [
+            ...failedPayload.requests,
+            ...passedPayload.requests,
+            ...skippedPayload.requests,
+          ],
+        };
 
-      const colorStylesPayload = await buildColorStylesPayload(
-        destinationTabId,
-        fullDailyPayload
-      );
+        const frozenRowPayload = await freezeRowsInSheet(
+          destinationTabId,
+          headerRowIndex - 1
+        );
 
-      const rowHeightPayload = await buildRowHeightPayload(
-        destinationTabId,
-        fullDailyPayload
-      );
-
-      const textStyle = await BuildTextStyles(
-        destinationTabId,
-        fullDailyPayload
-      );
-      const wrapStrategyPayload = await setTextWrappingToClip(
-        destinationTabId,
-        fullDailyPayload
-      );
-
-      const textAlignmentPayload = await createTextAlignmentPayload(
-        destinationTabId,
-        fullDailyPayload
-      );
-
-      const columnWidthPayload = await setColumnWidths(
-        destinationTabId,
-        fullDailyPayload
-      );
-
-      await writeToSheet(todaysTitle, fullDailyPayload.headerPayload);
-      await writeToSheet(todaysTitle, fullDailyPayload.bodyPayload);
-      await writeToSheet(todaysTitle, fullDailyPayload.footerPayload);
-      await sendGridStyle(destinationTabId, fullDailyPayload);
-      await batchUpdateMasterSheet(combinedPayload);
-      await batchUpdateMasterSheet(frozenRowPayload);
-      await batchUpdateMasterSheet(colorStylesPayload);
-      await batchUpdateMasterSheet(rowHeightPayload);
-      await batchUpdateMasterSheet(textStyle);
-      await batchUpdateMasterSheet(wrapStrategyPayload);
-      await batchUpdateMasterSheet(textAlignmentPayload);
-      await batchUpdateMasterSheet(columnWidthPayload);
-
-      await batchUpdateMasterSheet(rowMergePayload);
-
-      if (maestro) {
-        // Maestro-only extras: wider test name and error columns, grey "not run" rows,
-        // and a thick line between flows. Cypress and Playwright Sheets never get these.
-        const maestroStylePayload = buildMaestroSheetStyles(
+        const colorStylesPayload = await buildColorStylesPayload(
           destinationTabId,
           fullDailyPayload
         );
-        if (maestroStylePayload.requests.length > 0) {
-          await batchUpdateMasterSheet(maestroStylePayload);
+
+        const rowHeightPayload = await buildRowHeightPayload(
+          destinationTabId,
+          fullDailyPayload
+        );
+
+        const textStyle = await BuildTextStyles(
+          destinationTabId,
+          fullDailyPayload
+        );
+        const wrapStrategyPayload = await setTextWrappingToClip(
+          destinationTabId,
+          fullDailyPayload
+        );
+
+        const textAlignmentPayload = await createTextAlignmentPayload(
+          destinationTabId,
+          fullDailyPayload
+        );
+
+        const columnWidthPayload = await setColumnWidths(
+          destinationTabId,
+          fullDailyPayload
+        );
+
+        await writeToSheet(todaysTitle, fullDailyPayload.headerPayload);
+        await writeToSheet(todaysTitle, fullDailyPayload.bodyPayload);
+        await writeToSheet(todaysTitle, fullDailyPayload.footerPayload);
+        await sendGridStyle(destinationTabId, fullDailyPayload);
+        await batchUpdateMasterSheet(combinedPayload);
+        await batchUpdateMasterSheet(frozenRowPayload);
+        await batchUpdateMasterSheet(colorStylesPayload);
+        await batchUpdateMasterSheet(rowHeightPayload);
+        await batchUpdateMasterSheet(textStyle);
+        await batchUpdateMasterSheet(wrapStrategyPayload);
+        await batchUpdateMasterSheet(textAlignmentPayload);
+        await batchUpdateMasterSheet(columnWidthPayload);
+
+        await batchUpdateMasterSheet(rowMergePayload);
+
+        if (maestro) {
+        // Maestro-only extras: wider test name and error columns, grey "not run" rows,
+        // and a thick line between flows. Cypress and Playwright Sheets never get these.
+          const maestroStylePayload = buildMaestroSheetStyles(
+            destinationTabId,
+            fullDailyPayload
+          );
+          if (maestroStylePayload.requests.length > 0) {
+            await batchUpdateMasterSheet(maestroStylePayload);
+          }
         }
+        console.info(chalk.green(`Daily Report created for ${todaysDate}.`));
+      } catch (error) {
+        // Best effort: remove the half-built tab so the next run is not blocked by it.
+        await removeHalfBuiltTab(destinationTabId, todaysTitle);
+        throw error;
       }
-      console.info(chalk.green(`Daily Report created for ${todaysDate}.`));
     }
   } catch (error) {
     console.error('Error in handleDailyReport:', error.message || error);
