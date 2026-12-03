@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.2.1 - 2026-12-03
+
 ### Fixed
 - Google Sheets: a report with exactly one result row no longer fails with "Total number of rows must be an integer greater than header row index." (for example one Playwright test, or one Maestro flow with no labels). A run with zero result rows now prints "No test results were found" and creates no tab.
 - Google Sheets: the header formulas are built and checked before the daily tab is created, and if anything fails after the tab is created it is deleted again. A failed run no longer leaves an empty dated tab that makes later runs skip the day.
