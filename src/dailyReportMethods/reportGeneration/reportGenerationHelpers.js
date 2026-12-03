@@ -234,10 +234,12 @@ export const buildFormulas = (
   }
   if (
     !Number.isInteger(totalNumberOfRows) ||
-    totalNumberOfRows <= headerRowIndex
+    totalNumberOfRows < headerRowIndex
   ) {
+    // Equal is valid: headerRowIndex is the first body row, so a one-row report
+    // ends on the same row it starts (e.g. B5:B5).
     throw new Error(
-      'Total number of rows must be an integer greater than header row index.'
+      'Total number of rows must be an integer no smaller than the header row index.'
     );
   }
   if (!Number.isInteger(bodyRowCount) || bodyRowCount <= 0) {

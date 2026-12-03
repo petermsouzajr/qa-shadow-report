@@ -67,3 +67,51 @@ export function findShadowReportConfig(projectRoot) {
 
   return null;
 }
+
+/**
+ * Walk upward from startPath looking for a shadowReportConfig file.
+ * The nearest folder that has one wins.
+ *
+ * @param {string} startPath
+ * @returns {string|null} Absolute path to the config file, or null.
+ */
+export function findShadowReportConfigUpwards(startPath) {
+  let currentDir = startPath;
+  while (currentDir !== path.parse(currentDir).root) {
+    const found = findShadowReportConfig(currentDir);
+    if (found) {
+      return found;
+    }
+    currentDir = path.dirname(currentDir);
+  }
+  return null;
+}
+
+/**
+ * Decide which folder is "the project" and which config file belongs to it.
+ *
+ * The user's current folder is checked first, because that is where they ran the
+ * command (including under npx or a linked install, where the package's own folder
+ * is NOT the user's project and the project may have no package.json at all).
+ * The package's own location is only a fallback when nothing is found there.
+ *
+ * Relative paths in the config (testData, maestroReport, csvDownloadsPath, ...)
+ * resolve against `projectRoot`, which is the folder the config was found in.
+ *
+ * @param {{ cwd?: string, packageDir: string }} options
+ * @returns {{ projectRoot: string|null, configPath: string|null }}
+ */
+export function resolveProjectLayout({ cwd = process.cwd(), packageDir }) {
+  const cwdConfig = findShadowReportConfigUpwards(cwd);
+  const packageRoot = findProjectRoot(packageDir);
+  const packageConfig = packageRoot
+    ? findShadowReportConfigUpwards(packageRoot)
+    : null;
+
+  const configPath = cwdConfig || packageConfig || null;
+  const projectRoot = configPath
+    ? path.dirname(configPath)
+    : findProjectRoot(cwd) || packageRoot;
+
+  return { projectRoot, configPath };
+}

@@ -96,7 +96,7 @@ export const main = async ({
 
     const todaysReportExists = await doesTodaysReportExist();
     if (todaysReportExists && !duplicate) {
-      // console.info(noReportMessage);
+      console.info(noReportMessage);
     } else {
       await handleDailyReport({ csv, duplicate, cypress, playwright, maestro });
     }
@@ -108,8 +108,7 @@ export const main = async ({
     }
   } catch (error) {
     console.error('Error occurred:', error.message || error);
-    if (csv) {
-      process.exit(1);
-    }
+    // Fail the process in every mode so CI does not report a failed run as green.
+    process.exit(1);
   }
 };

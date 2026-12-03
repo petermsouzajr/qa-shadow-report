@@ -43,6 +43,8 @@ export const getFormulas = (
     );
   } catch (error) {
     console.error('Error generating formulas:', error);
-    throw new Error('Failed to generate formulas');
+    throw new Error(`Failed to generate formulas: ${error.message}`, {
+      cause: error,
+    });
   }
 };

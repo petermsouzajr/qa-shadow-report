@@ -3,7 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL, fileURLToPath } from 'url';
 import dotenv from 'dotenv';
-import { getModulePaths, findProjectRoot } from './src/utils/projectPaths.js';
+import {
+  getModulePaths,
+  resolveProjectLayout,
+} from './src/utils/projectPaths.js';
 import { validateAndReportConfig } from './src/utils/configValidator.js';
 
 dotenv.config();
@@ -14,24 +17,6 @@ const __dirname = path.dirname(__filename);
 // Cross-platform ESM __dirname (Windows-safe; replaces import.meta.url.pathname)
 const { dirname: __dirname } = getModulePaths(import.meta.url);
 
-// Function to find the config file
-const findConfigFile = (startPath, baseFileName) => {
-  const extensions = ['.js', '.ts', '.mjs']; // Array of possible extensions
-  let currentDir = startPath;
-  while (currentDir !== path.parse(currentDir).root) {
-    for (const ext of extensions) {
-      const fileNameWithExt = baseFileName + ext;
-      const filePath = path.join(currentDir, fileNameWithExt);
-
-      if (fs.existsSync(filePath)) {
-        return filePath;
-      }
-    }
-    currentDir = path.dirname(currentDir);
-  }
-  return null;
-};
-
 // Function to get config path from arguments
 const getConfigPathFromArgs = () => {
   const args = process.argv;
@@ -39,8 +24,13 @@ const getConfigPathFromArgs = () => {
   return configIndex > 0 ? args[configIndex] : null;
 };
 
-// Determine the project root path
-const projectRootPath = findProjectRoot(__dirname);
+// Determine the project root and config file. The folder the command was run in
+// is checked first; the package's own folder is only a fallback.
+const layout = resolveProjectLayout({
+  cwd: process.cwd(),
+  packageDir: __dirname,
+});
+const projectRootPath = layout.projectRoot;
 
 if (!projectRootPath) {
   console.error('Error: Could not determine the project root path.');
@@ -52,9 +42,7 @@ const absoluteDefaultConfigPath = pathToFileURL(defaultConfigPath).href;
 
 // Main logic to determine config path
 const configPath =
-  getConfigPathFromArgs() ||
-  findConfigFile(projectRootPath, 'shadowReportConfig') ||
-  absoluteDefaultConfigPath;
+  getConfigPathFromArgs() || layout.configPath || absoluteDefaultConfigPath;
 
 let shadowConfigDetails = {};
 
@@ -335,10 +323,10 @@ const detectFramework = () => {
 };
 
 export const CSV_DOWNLOADS_PATH = () => {
-  const projectRoot = findProjectRoot(process.cwd());
+  const projectRoot = projectRootPath;
   const framework = detectFramework();
 
-  let downloadsPath =
+  const downloadsPath =
     getActiveShadowConfig() &&
     typeof getActiveShadowConfig().csvDownloadsPath === 'string'
       ? path.resolve(projectRoot, getActiveShadowConfig().csvDownloadsPath) // Use the user-specified path
@@ -347,17 +335,16 @@ export const CSV_DOWNLOADS_PATH = () => {
   return getCachedOrCompute('csvDownloadsPath', () => {
     const hasCustomTypes =
       getActiveShadowConfig() &&
-      Array.isArray(getActiveShadowConfig().csvDownloadsPath) &&
-      getActiveShadowConfig().csvDownloadsPath.length > 0;
+      typeof getActiveShadowConfig().csvDownloadsPath === 'string' &&
+      getActiveShadowConfig().csvDownloadsPath.trim() !== '';
 
     if (hasCustomTypes) {
-      downloadsPath = getActiveShadowConfig().csvDownloadsPath;
       console.info(
         chalk.green(
           `downloading CSV to custom downloads folder path ${downloadsPath}.`
         )
       );
-      return getActiveShadowConfig().csvDownloadsPath;
+      return downloadsPath;
     } else {
       console.info(chalk.blue('Using default downloads folder.'));
     }
