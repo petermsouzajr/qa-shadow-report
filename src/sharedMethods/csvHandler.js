@@ -108,7 +108,7 @@ export const calculateDailySummaryMetrics = (testData) => {
   };
 
   // Process each test entry
-  testData.forEach((row, index) => {
+  testData.forEach((row, _index) => {
     const type = row[3] || '';
     const category = row[4] || '';
     const team = row[5] || '';

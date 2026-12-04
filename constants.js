@@ -27,12 +27,11 @@ const layout = resolveProjectLayout({
   cwd: process.cwd(),
   packageDir: __dirname,
 });
-const projectRootPath = layout.projectRoot;
-
-if (!projectRootPath) {
-  console.error('Error: Could not determine the project root path.');
-  process.exit(1);
-}
+// Imports may happen from environments whose working directory has no package
+// manifest (for example Jest workers or globally installed CLI invocations).
+// Keep path resolution usable by falling back to the caller's cwd, then the
+// package directory, instead of terminating the process during module import.
+const projectRootPath = layout.projectRoot || process.cwd() || __dirname;
 
 const defaultConfigPath = path.join(__dirname, 'shadowReportConfig.js');
 const absoluteDefaultConfigPath = pathToFileURL(defaultConfigPath).href;
@@ -74,6 +73,7 @@ try {
 /**
  * Runtime config: prefer test-injected global, else file-loaded module config.
  * Keeps a single constants module usable in both CLI and unit tests.
+ * @returns {Object} The active shadow report config.
  */
 function getActiveShadowConfig() {
   const g = globalThis.shadowConfigDetails;

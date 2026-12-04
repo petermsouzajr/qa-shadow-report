@@ -13,7 +13,7 @@ const { dirname: __dirname } = getModulePaths(import.meta.url);
 // Get the directory name of the current script
 const configFileName = 'shadowReportConfig.js';
 
-const projectRootPath = findProjectRoot(__dirname);
+const projectRootPath = findProjectRoot(__dirname) || process.cwd() || __dirname;
 
 if (!projectRootPath) {
   console.error('Error: Could not determine the project root path.');

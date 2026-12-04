@@ -79,7 +79,9 @@ export const main = async ({
 
     const todaysReportExists = await doesTodaysReportExist(reportContext);
     if (todaysReportExists && !duplicate) {
-      console.info(noReportMessage);
+      console.info(
+        'Today\'s report already exists. Use the --duplicate flag to create another report.'
+      );
     } else {
       await handleDailyReport(
         { csv, duplicate, cypress, playwright, maestro },

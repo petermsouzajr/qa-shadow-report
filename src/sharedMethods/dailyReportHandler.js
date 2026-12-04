@@ -185,10 +185,16 @@ export const handleDailyReport = async ({
         playwright
       );
 
-      await createNewTab(todaysTitle, undefined, dataObjectsRef);
+      if (dataObjectsRef) {
+        await createNewTab(todaysTitle, undefined, dataObjectsRef);
+      } else {
+        await createNewTab(todaysTitle);
+      }
       let destinationTabId;
       try {
-        destinationTabId = await getTabIdFromTitle(todaysTitle, dataObjectsRef);
+        destinationTabId = dataObjectsRef
+          ? await getTabIdFromTitle(todaysTitle, dataObjectsRef)
+          : await getTabIdFromTitle(todaysTitle);
 
         const rowMergePayload = createMergeQueries(
           fullDailyPayload.bodyPayload,
