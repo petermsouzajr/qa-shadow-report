@@ -9,6 +9,11 @@ jest.mock('fs/promises', () => ({
 // Import the module after mocking
 import { loadJSON, letterToNumber, numberToLetter } from './dataHandler.js';
 
+afterAll(() => {
+  jest.unstable_unmockModule('fs/promises');
+  jest.resetModules();
+});
+
 describe('Data Handler', () => {
   beforeEach(() => {
     jest.clearAllMocks();

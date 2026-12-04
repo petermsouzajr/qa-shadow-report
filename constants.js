@@ -27,12 +27,11 @@ const layout = resolveProjectLayout({
   cwd: process.cwd(),
   packageDir: __dirname,
 });
-const projectRootPath = layout.projectRoot;
-
-if (!projectRootPath) {
-  console.error('Error: Could not determine the project root path.');
-  process.exit(1);
-}
+// Imports may happen from environments whose working directory has no package
+// manifest (for example Jest workers or globally installed CLI invocations).
+// Keep path resolution usable by falling back to the caller's cwd, then the
+// package directory, instead of terminating the process during module import.
+const projectRootPath = layout.projectRoot || process.cwd() || __dirname;
 
 const defaultConfigPath = path.join(__dirname, 'shadowReportConfig.js');
 const absoluteDefaultConfigPath = pathToFileURL(defaultConfigPath).href;
@@ -47,11 +46,18 @@ try {
   if (fs.existsSync(configPath)) {
     const shadowConfig = await import(pathToFileURL(configPath).href);
     const loaded = shadowConfig.default || {};
-    const hasFields = loaded.testData || loaded.maestroReport || loaded.googleSpreadsheetUrl || loaded.teamNames;
-    shadowConfigDetails = hasFields ? loaded : (shadowConfig.testData ? shadowConfig : loaded);
-    
+    const hasFields =
+      loaded.testData || loaded.maestroReport || loaded.googleSpreadsheetUrl || loaded.teamNames;
+    shadowConfigDetails = hasFields
+      ? loaded
+      : shadowConfig.testData
+        ? shadowConfig
+        : loaded;
     // Validate config if it's not empty and not in test mode
-    if (Object.keys(shadowConfigDetails).length > 0 && !process.env.JEST_WORKER_ID) {
+    if (
+      Object.keys(shadowConfigDetails).length > 0 &&
+      !process.env.JEST_WORKER_ID
+    ) {
       // Don't exit on error here - let the specific functions handle missing values
       // This allows for CSV-only mode where Google Sheets config isn't required
       validateAndReportConfig(shadowConfigDetails, configPath, false);
@@ -67,6 +73,7 @@ try {
 /**
  * Runtime config: prefer test-injected global, else file-loaded module config.
  * Keeps a single constants module usable in both CLI and unit tests.
+ * @returns {Object} The active shadow report config.
  */
 function getActiveShadowConfig() {
   const g = globalThis.shadowConfigDetails;
@@ -143,7 +150,8 @@ export const GOOGLE_KEYFILE_PATH = () => {
 };
 
 export const TEST_DATA = (cypress) => {
-  const shadowConfigFile = getActiveShadowConfig() && getActiveShadowConfig().testData;
+  const shadowConfigFile =
+    getActiveShadowConfig() && getActiveShadowConfig().testData;
   const cypressFile = 'cypressTestResults.json';
   const playwrightFile = 'playwrightTestResults.json';
 
@@ -240,21 +248,23 @@ export const FORMULA_TEMPLATES = [
   '=ROWS({stateColumn}{headerRowIndex}:{stateColumn}{totalNumberOfRows})',
 ];
 
-const cache = {};
+const getCachedOrCompute = (() => {
+  const values = {};
 
-function getCachedOrCompute(key, computeFunction) {
-  // Skip cache when tests inject global config (avoids stale values across cases)
-  const g = globalThis.shadowConfigDetails;
-  if (g && typeof g === 'object' && Object.keys(g).length > 0) {
-    return computeFunction();
-  }
-  if (cache[key]) {
-    return cache[key];
-  }
-  const data = computeFunction();
-  cache[key] = data;
-  return data;
-}
+  return (key, computeFunction) => {
+    // Skip cache when tests inject global config (avoids stale values across cases)
+    const g = globalThis.shadowConfigDetails;
+    if (g && typeof g === 'object' && Object.keys(g).length > 0) {
+      return computeFunction();
+    }
+    if (values[key]) {
+      return values[key];
+    }
+    const data = computeFunction();
+    values[key] = data;
+    return data;
+  };
+})();
 
 /**
  * Gets the available columns for test reports, adjusted for Playwright if specified.
@@ -285,7 +295,10 @@ export const COLUMNS_AVAILABLE = (playwright) => {
         baseColumns = ['browser', ...baseColumns];
       }
 
-      if (getActiveShadowConfig() && Array.isArray(getActiveShadowConfig().columns)) {
+      if (
+        getActiveShadowConfig() &&
+        Array.isArray(getActiveShadowConfig().columns)
+      ) {
         // console.info(chalk.green('Using custom columns list.'));
         return getActiveShadowConfig().columns;
       } else {

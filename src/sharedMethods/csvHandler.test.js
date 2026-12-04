@@ -36,14 +36,15 @@ afterAll(() => {
 describe('CSV Handler', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Setup mock implementations
-    path.join = jest.fn().mockImplementation((...args) => {
+    // Builtins are shared across suites in a worker. Use spies so afterEach
+    // restores the real methods before filesystem-based tests run.
+    jest.spyOn(path, 'join').mockImplementation((...args) => {
       // Join paths with forward slashes and ensure the mock path is used
       return args.filter(Boolean).join('/').replace(/\/+/g, '/');
     });
-    fs.existsSync = jest.fn().mockReturnValue(false);
-    fs.mkdirSync = jest.fn().mockImplementation(() => {});
-    fs.writeFileSync = jest.fn().mockImplementation(() => {});
+    jest.spyOn(fs, 'existsSync').mockReturnValue(false);
+    jest.spyOn(fs, 'mkdirSync').mockImplementation(() => {});
+    jest.spyOn(fs, 'writeFileSync').mockImplementation(() => {});
     // Mock console.info to prevent output during tests
     jest.spyOn(console, 'info').mockImplementation(() => {});
   });

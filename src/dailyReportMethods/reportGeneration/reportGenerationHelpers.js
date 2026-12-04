@@ -5,7 +5,6 @@ import {
   TEST_TYPES_AVAILABLE,
 } from '../../../constants.js';
 import {
-  cellHasExactToken,
   countExactTokenAndStateFormula,
   countExactTokenFormula,
 } from './sheetFormulaMatching.js';
@@ -181,14 +180,24 @@ export const generateReport = (types, payload, searchIndex, isTeam = false) => {
   }
 
   const report = [];
+  const matchingTokens = new Set();
+
+  for (const item of payload) {
+    const cell = item[searchIndex];
+    if (!cell || typeof cell !== 'string') {
+      continue;
+    }
+
+    for (const part of cell.split(',')) {
+      const token = part.trim().toLowerCase();
+      if (token) {
+        matchingTokens.add(token);
+      }
+    }
+  }
 
   for (const type of types) {
-    const typeOccurrences = payload.filter(
-      (item) =>
-        item[searchIndex] &&
-        typeof item[searchIndex] === 'string' &&
-        cellHasExactToken(item[searchIndex], type)
-    ).length;
+    const typeOccurrences = matchingTokens.has(type.trim().toLowerCase());
 
     if (typeOccurrences > 0) {
       const reportEntries = isTeam

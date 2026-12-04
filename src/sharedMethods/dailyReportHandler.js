@@ -75,6 +75,7 @@ const removeHalfBuiltTab = async (tabId, title) => {
  * @param {Object} options - Configuration options for generating reports.
  * @param {boolean} options.csv - If true, outputs in CSV format.
  * @param {boolean} options.duplicate - If true, allows creating a duplicate report for the day.
+ * @param dataObjectsRef
  * @param {boolean} options.cypress - If true, parses test result JSON in cypress format.
  * @param {boolean} options.playwright - If true, parses test result JSON in playwright format.
  * @param {boolean} [options.maestro] - If true, reads Maestro JUnit XML + step logs + flow YAML.
@@ -85,7 +86,7 @@ export const handleDailyReport = async ({
   cypress,
   playwright,
   maestro = false,
-}) => {
+}, dataObjectsRef) => {
   try {
     const todaysDate = getTodaysFormattedDate();
     const currentTime = getCurrentTime();
@@ -146,7 +147,7 @@ export const handleDailyReport = async ({
       ];
       saveCSV(reportPayload, duplicate);
     } else {
-      const todaysReportExists = await doesTodaysReportExist();
+      const todaysReportExists = await doesTodaysReportExist(dataObjectsRef);
       const noReportMessage = chalk.yellow(`Today\`s report already exists.
       If you would like to create a duplicate, use the optional flag ${chalk.green(
     '--duplicate'
@@ -184,10 +185,16 @@ export const handleDailyReport = async ({
         playwright
       );
 
-      await createNewTab(todaysTitle);
+      if (dataObjectsRef) {
+        await createNewTab(todaysTitle, undefined, dataObjectsRef);
+      } else {
+        await createNewTab(todaysTitle);
+      }
       let destinationTabId;
       try {
-        destinationTabId = await getTabIdFromTitle(todaysTitle);
+        destinationTabId = dataObjectsRef
+          ? await getTabIdFromTitle(todaysTitle, dataObjectsRef)
+          : await getTabIdFromTitle(todaysTitle);
 
         const rowMergePayload = createMergeQueries(
           fullDailyPayload.bodyPayload,
