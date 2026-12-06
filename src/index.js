@@ -85,26 +85,70 @@ export const main = async ({
       return;
     }
 
-    const monthlySummaryRequired = await isSummaryRequired({ csv });
-    const weeklySummaryRequired = await isWeeklySummaryRequired({ csv });
+    // A failed summary must not stop the daily report from uploading. Each step
+    // runs on its own, failures are collected, and the process exits 1 at the
+    // end if any step failed.
+    let failed = false;
+    const runStep = async (errorLabel, step) => {
+      try {
+        return { ok: true, value: await step() };
+      } catch (error) {
+        failed = true;
+        console.error(errorLabel, error.message || error);
+        return { ok: false, value: undefined };
+      }
+    };
 
-    if (monthlySummaryRequired) {
-      await handleSummary({ csv, duplicate, cypress, playwright });
+    const monthlyCheck = await runStep('Monthly summary check failed:', () =>
+      isSummaryRequired({ csv, duplicate })
+    );
+    const weeklyCheck = await runStep('Weekly summary check failed:', () =>
+      isWeeklySummaryRequired({ csv, duplicate })
+    );
+
+    if (monthlyCheck.value) {
+      await runStep('Monthly summary failed:', () =>
+        handleSummary({ csv, duplicate, cypress, playwright })
+      );
       // } else {
       //   console.info(noSummaryMessage);
     }
 
-    const todaysReportExists = await doesTodaysReportExist();
-    if (todaysReportExists && !duplicate) {
+    let dailyReportFailed = false;
+    const existsCheck = await runStep('Error occurred:', () =>
+      doesTodaysReportExist()
+    );
+    if (!existsCheck.ok) {
+      dailyReportFailed = true;
+    } else if (existsCheck.value && !duplicate) {
       console.info(noReportMessage);
     } else {
-      await handleDailyReport({ csv, duplicate, cypress, playwright, maestro });
+      const daily = await runStep('Error occurred:', () =>
+        handleDailyReport({ csv, duplicate, cypress, playwright, maestro })
+      );
+      dailyReportFailed = !daily.ok;
     }
 
-    if (WEEKLY_SUMMARY_ENABLED() && weeklySummaryRequired) {
-      await handleWeeklySummary({ csv, duplicate, cypress, playwright });
+    if (WEEKLY_SUMMARY_ENABLED() && weeklyCheck.value) {
+      if (dailyReportFailed) {
+        // The weekly summary reads the daily tabs. Without today's tab it would
+        // be incomplete, and a later run would see it as already done.
+        console.warn(
+          chalk.yellow(
+            'Skipping the weekly summary because the daily report failed.'
+          )
+        );
+      } else {
+        await runStep('Weekly summary failed:', () =>
+          handleWeeklySummary({ csv, duplicate, cypress, playwright })
+        );
+      }
       // } else {
       //   console.info(chalk.yellow(noWeeklySummaryMessage));
+    }
+
+    if (failed) {
+      process.exit(1);
     }
   } catch (error) {
     console.error('Error occurred:', error.message || error);

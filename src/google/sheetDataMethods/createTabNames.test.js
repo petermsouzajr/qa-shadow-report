@@ -47,6 +47,25 @@ describe('Google Sheets Tab Name Creation', () => {
     });
   });
 
+  describe('Explicit month and year', () => {
+    it('uses the month and year it is given instead of computing them', () => {
+      mockGetFormattedMonth.mockReturnValue('Mar');
+      mockGetPreviousMonthsYear.mockReturnValue('2030');
+
+      expect(createSummaryTitle('Nov', '2026')).toBe(
+        'Monthly summary Nov 2026'
+      );
+      expect(createSummaryTitle('Dec', 2025)).toBe('Monthly summary Dec 2025');
+    });
+
+    it('still computes the month and year when no arguments are given', () => {
+      mockGetFormattedMonth.mockReturnValueOnce('Feb').mockReturnValueOnce('Mar');
+      mockGetPreviousMonthsYear.mockReturnValue('2024');
+
+      expect(createSummaryTitle()).toBe('Monthly summary Feb 2024');
+    });
+  });
+
   describe('Error Handling', () => {
     it('should throw an error if date formatting fails', () => {
       mockGetFormattedMonth.mockReturnValueOnce(null);

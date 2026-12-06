@@ -14,6 +14,7 @@ import {
   createNewTab,
   createNewWeeklyTab,
 } from '../google/googleSheetIntegration/createNewTab.js';
+import { deleteTab } from '../google/googleSheetIntegration/deleteTab.js';
 import { HEADER_INDICATORS } from '../../constants.js';
 import {
   getCurrentTime,
@@ -49,23 +50,83 @@ export const initializeReportColumnMetrics = (headerIndicatorsLength) => {
 };
 
 /**
+ * Turns a payload into the flat list of requests that Sheets batchUpdate expects.
+ * The summary builders return an array of requests, so wrapping that array in
+ * another array would nest it and send an invalid body.
+ *
+ * @param {Object|Object[]|null|undefined} payload - One request or a list of requests.
+ * @returns {Object[]} A flat list of requests (empty when there is nothing to send).
+ */
+const toRequestList = (payload) => {
+  if (Array.isArray(payload)) return payload.filter(Boolean);
+  return payload ? [payload] : [];
+};
+
+/**
  * Send the summary data (payload) to a specified destination sheet tab.
  *
- * @param {Object} payload - The data to be written to the destination sheet.
+ * @param {Object|Object[]} payload - The request or requests to be written to the destination sheet.
  * @returns {Promise<void>}
  */
 const sendSummaryBody = async (payload) => {
+  const requests = toRequestList(payload);
+  if (requests.length === 0) {
+    return;
+  }
   try {
     await sheets.spreadsheets.batchUpdate({
       auth,
       spreadsheetId,
       resource: {
-        requests: [payload],
+        requests,
       },
     });
   } catch (error) {
     console.error(`Error writing to project: ${spreadsheetId}`, error);
     throw new Error('Failed to send summary body.');
+  }
+};
+
+/**
+ * Reads the id of a freshly created tab from the addSheet batchUpdate response.
+ *
+ * @param {Object} [response] - The response returned by createNewTab.
+ * @returns {number|string|undefined} The sheet id, when the response has one.
+ */
+const getCreatedTabId = (response) =>
+  response?.data?.replies?.[0]?.addSheet?.properties?.sheetId;
+
+/**
+ * Best-effort cleanup of a summary tab that was created but not completed.
+ * Never throws, so the original error is the one the caller sees.
+ *
+ * @param {string} title - Title of the summary tab.
+ * @param {Object} [createResponse] - The response returned when the tab was created.
+ * @param {Function} lookupTabId - Fallback that finds the tab id from its title.
+ */
+const removeHalfBuiltSummaryTab = async (
+  title,
+  createResponse,
+  lookupTabId
+) => {
+  try {
+    let tabId = getCreatedTabId(createResponse);
+    if (tabId === undefined || tabId === null) {
+      tabId = await lookupTabId(title);
+    }
+    if (tabId === undefined || tabId === null) {
+      return;
+    }
+    await deleteTab(tabId);
+    console.warn(
+      chalk.yellow(`Removed the incomplete "${title}" tab after the error.`)
+    );
+  } catch (cleanupError) {
+    console.warn(
+      chalk.yellow(
+        `Could not remove the incomplete "${title}" tab; delete it by hand. (${cleanupError.message || cleanupError})`
+      )
+    );
   }
 };
 
@@ -132,16 +193,20 @@ const sendSummaryHeaders = async (payload) => {
 /**
  * Apply styling to the header of a Google Sheets spreadsheet using a batch update request.
  *
- * @param {Object} payload - The request payload, specifically containing mergeCells request for defining the range and type of cells to be merged.
+ * @param {Object|Object[]} payload - The style request or requests, for example mergeCells requests for defining the range and type of cells to be merged.
  * @returns {Promise<void>}
  */
 const summaryHeaderStyling = async (payload) => {
+  const requests = toRequestList(payload);
+  if (requests.length === 0) {
+    return;
+  }
   try {
     await sheets.spreadsheets.batchUpdate({
       auth,
       spreadsheetId,
       requestBody: {
-        requests: [payload],
+        requests,
       },
     });
   } catch (error) {
@@ -188,6 +253,17 @@ export const handleSummary = async ({
     const existingSheetTitles = await getExistingTabTitlesInRange();
     const lastMonthSheetTitles =
       await getLastMonthTabTitles(existingSheetTitles);
+
+    // Check there is something to summarise before a tab is created.
+    if (lastMonthSheetTitles.length === 0) {
+      console.info(
+        chalk.yellow(
+          `No daily report tabs were found for ${getFormattedMonth('lastMonth')} ${getPreviousMonthsYear(getFormattedMonth())}, so no monthly summary tab was created.`
+        )
+      );
+      return;
+    }
+
     const summaryTitle = createSummaryTitle();
     const currentTime = getCurrentTime();
 
@@ -195,21 +271,46 @@ export const handleSummary = async ({
       ? `${summaryTitle}_${currentTime}`
       : summaryTitle;
 
-    await createNewTab(summaryPageTitle);
-    const fullSummaryPayload = await constructPayloadForCopyPaste(
-      lastMonthSheetTitles,
-      summaryPageTitle
-    );
+    // The payload needs the new tab's id, so the tab has to exist first. From
+    // here on, any failure removes the tab again (best effort).
+    const createResponse = await createNewTab(summaryPageTitle);
+    try {
+      const fullSummaryPayload = await constructPayloadForCopyPaste(
+        lastMonthSheetTitles,
+        summaryPageTitle
+      );
 
-    await addColumnsAndRows(
-      lastMonthSheetTitles,
-      HEADER_INDICATORS,
-      fullSummaryPayload.bodyPayload,
-      summaryPageTitle
-    );
-    await sendSummaryHeaders(fullSummaryPayload.headerPayload);
-    await sendSummaryBody(fullSummaryPayload.bodyPayload);
-    await summaryHeaderStyling(fullSummaryPayload.summaryHeaderStylePayload);
+      if (toRequestList(fullSummaryPayload?.bodyPayload).length === 0) {
+        console.info(
+          chalk.yellow(
+            `Nothing to write for the "${summaryPageTitle}" monthly summary, so the empty tab was removed.`
+          )
+        );
+        await removeHalfBuiltSummaryTab(
+          summaryPageTitle,
+          createResponse,
+          getTabIdFromTitle
+        );
+        return;
+      }
+
+      await addColumnsAndRows(
+        lastMonthSheetTitles,
+        HEADER_INDICATORS,
+        fullSummaryPayload.bodyPayload,
+        summaryPageTitle
+      );
+      await sendSummaryHeaders(fullSummaryPayload.headerPayload);
+      await sendSummaryBody(fullSummaryPayload.bodyPayload);
+      await summaryHeaderStyling(fullSummaryPayload.summaryHeaderStylePayload);
+    } catch (error) {
+      await removeHalfBuiltSummaryTab(
+        summaryPageTitle,
+        createResponse,
+        getTabIdFromTitle
+      );
+      throw error;
+    }
     console.info(
       chalk.green(
         `Monthly Summary created for ${getFormattedMonth('lastMonth')} ${getPreviousMonthsYear(getFormattedMonth())}.`
@@ -312,55 +413,91 @@ export const handleWeeklySummary = async ({
     const summaryPageTitle = duplicate
       ? `${summaryTitle}_${currentTime}`
       : summaryTitle;
-    await createNewWeeklyTab(summaryPageTitle);
     const { startDate, endDate } = getWeeklyDateRange();
     const weeklySheetTitles = existingSheetTitles.filter((title) => {
       const tabDate = new Date(title);
       return tabDate >= startDate && tabDate <= endDate;
     });
-    const fullSummaryPayload = await constructWeeklyPayloadForCopyPaste(
-      weeklySheetTitles,
-      summaryPageTitle
-    );
 
-    const updatedWeeklySheetTitles = weeklySheetTitles.map((title) => {
-      const tabDate = new Date(title);
-      const dayName = tabDate.toLocaleString('en-US', { weekday: 'short' });
-      return `${dayName} ${title}`;
-    });
+    // Check there is something to summarise before a tab is created.
+    if (weeklySheetTitles.length === 0) {
+      console.info(
+        chalk.yellow(
+          `No daily report tabs were found for week ${getFormattedWeekRange()}, so no weekly summary tab was created.`
+        )
+      );
+      return;
+    }
 
-    fullSummaryPayload.headerPayload = fullSummaryPayload.headerPayload.map(
-      (header) => {
-        return {
-          ...header,
-          values: header.values.map((row) =>
-            row.map((value) => {
-              const matchingTitle = weeklySheetTitles.find(
-                (title) => value === title
-              );
-              if (matchingTitle) {
-                const tabDate = new Date(matchingTitle);
-                const dayName = tabDate.toLocaleString('en-US', {
-                  weekday: 'short',
-                });
-                return `${dayName} ${value}`;
-              }
-              return value;
-            })
-          ),
-        };
+    // The payload needs the new tab's id, so the tab has to exist first. From
+    // here on, any failure removes the tab again (best effort).
+    const createResponse = await createNewWeeklyTab(summaryPageTitle);
+    try {
+      const fullSummaryPayload = await constructWeeklyPayloadForCopyPaste(
+        weeklySheetTitles,
+        summaryPageTitle
+      );
+
+      if (toRequestList(fullSummaryPayload?.bodyPayload).length === 0) {
+        console.info(
+          chalk.yellow(
+            `Nothing to write for the "${summaryPageTitle}" weekly summary, so the empty tab was removed.`
+          )
+        );
+        await removeHalfBuiltSummaryTab(
+          summaryPageTitle,
+          createResponse,
+          getTabIdFromWeeklyTitle
+        );
+        return;
       }
-    );
 
-    await addColumnsAndRows(
-      updatedWeeklySheetTitles,
-      HEADER_INDICATORS,
-      fullSummaryPayload.bodyPayload,
-      summaryPageTitle
-    );
-    await sendSummaryHeaders(fullSummaryPayload.headerPayload);
-    await sendSummaryBody(fullSummaryPayload.bodyPayload);
-    await summaryHeaderStyling(fullSummaryPayload.summaryHeaderStylePayload);
+      const updatedWeeklySheetTitles = weeklySheetTitles.map((title) => {
+        const tabDate = new Date(title);
+        const dayName = tabDate.toLocaleString('en-US', { weekday: 'short' });
+        return `${dayName} ${title}`;
+      });
+
+      fullSummaryPayload.headerPayload = fullSummaryPayload.headerPayload.map(
+        (header) => {
+          return {
+            ...header,
+            values: header.values.map((row) =>
+              row.map((value) => {
+                const matchingTitle = weeklySheetTitles.find(
+                  (title) => value === title
+                );
+                if (matchingTitle) {
+                  const tabDate = new Date(matchingTitle);
+                  const dayName = tabDate.toLocaleString('en-US', {
+                    weekday: 'short',
+                  });
+                  return `${dayName} ${value}`;
+                }
+                return value;
+              })
+            ),
+          };
+        }
+      );
+
+      await addColumnsAndRows(
+        updatedWeeklySheetTitles,
+        HEADER_INDICATORS,
+        fullSummaryPayload.bodyPayload,
+        summaryPageTitle
+      );
+      await sendSummaryHeaders(fullSummaryPayload.headerPayload);
+      await sendSummaryBody(fullSummaryPayload.bodyPayload);
+      await summaryHeaderStyling(fullSummaryPayload.summaryHeaderStylePayload);
+    } catch (error) {
+      await removeHalfBuiltSummaryTab(
+        summaryPageTitle,
+        createResponse,
+        getTabIdFromWeeklyTitle
+      );
+      throw error;
+    }
     console.info(
       chalk.green(`Weekly Summary created for ${getFormattedWeekRange()}.`)
     );

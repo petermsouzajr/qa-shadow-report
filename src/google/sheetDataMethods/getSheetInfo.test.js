@@ -39,7 +39,7 @@ describe('Google Sheets Info Operations', () => {
 
   // findTabTitleDataInArray Tests
   describe('findTabTitleDataInArray', () => {
-    it.skip('should find the sheet data object by title', () => {
+    it('should find the sheet data object by title', () => {
       const sheetValuesArray = [
         createMockSheetConfig('http://example.com/sheet1'),
         createMockSheetConfig('http://example.com/sheet2'),
@@ -51,7 +51,7 @@ describe('Google Sheets Info Operations', () => {
       );
     });
 
-    it.skip('should return undefined if the sheet title is not found', () => {
+    it('should return undefined if the sheet title is not found', () => {
       const sheetValuesArray = [
         createMockSheetConfig('http://example.com/sheet1'),
         createMockSheetConfig('http://example.com/sheet3'),
@@ -61,7 +61,7 @@ describe('Google Sheets Info Operations', () => {
       expect(result).toBeUndefined();
     });
 
-    it.skip('should handle URL-encoded titles', () => {
+    it('should handle URL-encoded titles', () => {
       const sheetValuesArray = [
         createMockSheetConfig('http://example.com/Sheet%20With%20Spaces'),
       ];
@@ -72,7 +72,35 @@ describe('Google Sheets Info Operations', () => {
       );
     });
 
-    it.skip('should throw a TypeError if sheetValuesArray is not an array', () => {
+    it('should find the tab when config.url is a URL object (googleapis 174 / gaxios 7)', () => {
+      const href =
+        'https://sheets.googleapis.com/v4/spreadsheets/abc/values/Nov%2015%2C%202026';
+      const sheetValuesArray = [
+        createMockSheetConfig(
+          new URL(
+            'https://sheets.googleapis.com/v4/spreadsheets/abc/values/Nov%2014%2C%202026'
+          )
+        ),
+        createMockSheetConfig(new URL(href)),
+      ];
+      const result = findTabTitleDataInArray(sheetValuesArray, 'Nov 15, 2026');
+      expect(result).toBe(sheetValuesArray[1]);
+    });
+
+    it('should return undefined for a URL object that does not match', () => {
+      const sheetValuesArray = [
+        createMockSheetConfig(
+          new URL(
+            'https://sheets.googleapis.com/v4/spreadsheets/abc/values/Nov%2014%2C%202026'
+          )
+        ),
+      ];
+      expect(
+        findTabTitleDataInArray(sheetValuesArray, 'Nov 15, 2026')
+      ).toBeUndefined();
+    });
+
+    it('should throw a TypeError if sheetValuesArray is not an array', () => {
       const invalidInputs = [{}, null, undefined, 'string', 123, true];
       invalidInputs.forEach((input) => {
         expect(() => findTabTitleDataInArray(input, 'sheet1')).toThrow(
@@ -81,7 +109,7 @@ describe('Google Sheets Info Operations', () => {
       });
     });
 
-    it.skip('should throw a TypeError if sheetTitle is not a string', () => {
+    it('should throw a TypeError if sheetTitle is not a string', () => {
       const invalidInputs = [null, undefined, 123, true, {}];
       invalidInputs.forEach((input) => {
         expect(() => findTabTitleDataInArray([], input)).toThrow(
@@ -90,15 +118,17 @@ describe('Google Sheets Info Operations', () => {
       });
     });
 
-    it.skip('should throw a TypeError if sheet config URL is invalid', () => {
+    it('should throw a TypeError if sheet config URL is neither a string nor a URL', () => {
       const sheetValuesArray = [
         { config: { url: null } },
         { config: { url: undefined } },
         { config: { url: 123 } },
+        { config: {} },
+        {},
       ];
       sheetValuesArray.forEach((sheet) => {
         expect(() => findTabTitleDataInArray([sheet], 'sheet1')).toThrow(
-          'Invalid sheet config: Expected url to be a string.'
+          'Invalid sheet config: Expected url to be a string or URL.'
         );
       });
     });

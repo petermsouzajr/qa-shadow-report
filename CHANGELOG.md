@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed
+- Weekly and monthly summaries work with `googleapis` 174 (`gaxios` 7). The response URL is now a `URL` object, and the old string-only check made the summary fail with "Expected url to be a string" and leave a half-built tab.
+- Monthly and weekly summaries no longer leave an empty tab behind. If there are no daily tabs to summarise, no tab is created and the CLI says so. If a step fails after the tab is created, the tab is deleted again (best effort), and the original error is still reported.
+- The summary request lists are sent as a flat list, not wrapped in another list, and an empty list is never sent (that caused "Must specify at least one request").
+- A failed monthly or weekly summary no longer stops the daily report from uploading. The run still exits with code 1 at the end if any step failed. The weekly summary is skipped when the daily report fails, because it reads the daily tabs.
+- A summary tab that already exists under a copy name, such as `Monthly summary Nov 2026-2` or `Monthly summary Nov 2026_153045`, now counts as existing, so a plain run does not create it again. The same applies to weekly summaries.
+- A leftover summary tab alone no longer makes the tool think last month has data. Only real daily tabs (for example `Nov 5, 2026`) count.
+- `--duplicate` now also applies to summaries in a full run. An existing summary no longer blocks a copy, but a summary is still only made when there are daily tabs to summarise (and, for weekly, at the end of the week).
+- `createSummaryTitle` now uses the month and year it is given.
+
 ## 2.2.1 - 2026-12-03
 
 ### Fixed
