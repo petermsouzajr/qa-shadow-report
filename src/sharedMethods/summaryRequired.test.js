@@ -190,7 +190,7 @@ describe('Summary Required', () => {
       mockGetExistingTabTitlesInRange.mockResolvedValue([
         // Use the top-level mock
         'UNIQUE_VAL_1',
-        'UNIQUE_VAL_2_Feb_2024',
+        'Feb 15, 2024',
       ]);
       const result = await isSummaryRequired_SUT({ csv: false });
       expect(mockGetExistingTabTitlesInRange).toHaveBeenCalled(); // Use the top-level mock
@@ -206,6 +206,7 @@ describe('Summary Required', () => {
       mockGetExistingTabTitlesInRange.mockResolvedValue([
         // Use the top-level mock
         'UNIQUE_VAL_1',
+        'Feb 15, 2024',
         summaryTitle,
       ]);
       const result = await isSummaryRequired_SUT({ csv: false });

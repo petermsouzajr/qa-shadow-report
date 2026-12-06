@@ -17,6 +17,7 @@ import {
 
 /**
  * Find a sheet data object in the array that matches a specific title.
+ * The response's `config.url` may be a string or a URL object.
  * @param {Array} sheetValuesArray - Array of sheet data objects.
  * @param {string} sheetTitle - The title of the sheet to find.
  * @returns {Object|undefined} The sheet data object or undefined if not found.
@@ -31,10 +32,19 @@ export const findTabTitleDataInArray = (sheetValuesArray, sheetTitle) => {
   }
 
   return sheetValuesArray.find((sheet) => {
-    if (typeof sheet.config.url !== 'string') {
-      throw new TypeError('Invalid sheet config: Expected url to be a string.');
+    // googleapis 174 / gaxios 7 return `config.url` as a URL object; older
+    // versions return a string. Accept both and compare as text.
+    const rawUrl = sheet?.config?.url;
+    const isUrlObject =
+      typeof rawUrl === 'object' &&
+      rawUrl !== null &&
+      typeof rawUrl.href === 'string';
+    if (typeof rawUrl !== 'string' && !isUrlObject) {
+      throw new TypeError(
+        'Invalid sheet config: Expected url to be a string or URL.'
+      );
     }
-    const url = decodeURIComponent(sheet.config.url);
+    const url = decodeURIComponent(String(rawUrl));
     return url.includes(`/${sheetTitle}`);
   });
 };
