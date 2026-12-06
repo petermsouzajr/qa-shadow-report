@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.2.2 - 2026-12-06
+
 ### Fixed
 - Weekly and monthly summaries work with `googleapis` 174 (`gaxios` 7). The response URL is now a `URL` object, and the old string-only check made the summary fail with "Expected url to be a string" and leave a half-built tab.
 - Monthly and weekly summaries no longer leave an empty tab behind. If there are no daily tabs to summarise, no tab is created and the CLI says so. If a step fails after the tab is created, the tab is deleted again (best effort), and the original error is still reported.
