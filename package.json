@@ -1,6 +1,6 @@
 {
   "name": "qa-shadow-report",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "bin": {
     "qa-shadow-report": "./cli.js",
     "qasr": "./cli.js",
