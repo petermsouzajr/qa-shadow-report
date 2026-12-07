@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { getCurrentTime, getTodaysFormattedDate } from './dateFormatting.js';
+import { buildDailyTitle } from './dailyTitles.js';
 import { CSV_DOWNLOADS_PATH } from '../../constants.js';
 import chalk from 'chalk';
 
@@ -28,11 +29,15 @@ const arrayToCSV = (data) => {
  * Saves CSV data to a file in the Cypress downloads directory.
  * @param {Array<Array<string>>} reportPayload - The 2D array to convert to CSV and save.
  * @param {boolean} duplicate - If true, allows creating a duplicate report for the day.
+ * @param {string} [tag] - Sanitized --tag value. The file is named "<date> - <tag>.csv".
  */
-export const saveCSV = (reportPayload, duplicate) => {
+export const saveCSV = (reportPayload, duplicate, tag) => {
   const csvData = arrayToCSV(reportPayload);
   const downloadsPath = CSV_DOWNLOADS_PATH();
-  const todaysTitle = getTodaysFormattedDate();
+  const todaysTitle = buildDailyTitle({
+    date: getTodaysFormattedDate(),
+    tag,
+  });
   const time = getCurrentTime();
   let filePath = path.join(downloadsPath, `${todaysTitle}.csv`);
 

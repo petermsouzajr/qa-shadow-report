@@ -9,8 +9,12 @@ import {
   isWeeklySummaryRequired,
 } from './sharedMethods/summaryRequired.js';
 import chalk from 'chalk';
-import { getFormattedMonth } from './sharedMethods/dateFormatting.js';
+import {
+  getFormattedMonth,
+  getTodaysFormattedDate,
+} from './sharedMethods/dateFormatting.js';
 import { WEEKLY_SUMMARY_ENABLED } from '../constants.js';
+import { buildDailyTitle } from './sharedMethods/dailyTitles.js';
 
 const topLevelSpreadsheetData = {};
 const summaryTabData = {};
@@ -70,6 +74,7 @@ const noReportMessage = chalk.yellow(
  * @param {boolean} options.cypress - If true, parses test result JSON in cypress format.
  * @param {boolean} options.playwright - If true, parses test result JSON in playwright format.
  * @param {boolean} [options.maestro] - If true, reads Maestro JUnit XML, step logs and flow YAML.
+ * @param {string} [options.tag] - Sanitized --tag value. A tagged run makes only the tagged daily tab and skips the summaries.
  * @returns {Promise<void>} A promise that resolves when the operation completes.
  */
 export const main = async ({
@@ -78,10 +83,18 @@ export const main = async ({
   cypress,
   playwright,
   maestro = false,
+  tag,
 }) => {
   try {
     if (csv) {
-      await handleDailyReport({ csv, duplicate, cypress, playwright, maestro });
+      await handleDailyReport({
+        csv,
+        duplicate,
+        cypress,
+        playwright,
+        maestro,
+        ...(tag ? { tag } : {}),
+      });
       return;
     }
 
@@ -99,12 +112,24 @@ export const main = async ({
       }
     };
 
-    const monthlyCheck = await runStep('Monthly summary check failed:', () =>
-      isSummaryRequired({ csv, duplicate })
-    );
-    const weeklyCheck = await runStep('Weekly summary check failed:', () =>
-      isWeeklySummaryRequired({ csv, duplicate })
-    );
+    // A tagged run is an experiment (for example "does this ticket's branch break
+    // tests?"), so it never creates the official weekly or monthly summaries.
+    let monthlyCheck = { ok: true, value: false };
+    let weeklyCheck = { ok: true, value: false };
+    if (tag) {
+      console.info(
+        chalk.yellow(
+          `Tagged run (${tag}): the weekly and monthly summaries are skipped.`
+        )
+      );
+    } else {
+      monthlyCheck = await runStep('Monthly summary check failed:', () =>
+        isSummaryRequired({ csv, duplicate })
+      );
+      weeklyCheck = await runStep('Weekly summary check failed:', () =>
+        isWeeklySummaryRequired({ csv, duplicate })
+      );
+    }
 
     if (monthlyCheck.value) {
       await runStep('Monthly summary failed:', () =>
@@ -116,15 +141,28 @@ export const main = async ({
 
     let dailyReportFailed = false;
     const existsCheck = await runStep('Error occurred:', () =>
-      doesTodaysReportExist()
+      tag ? doesTodaysReportExist({ tag }) : doesTodaysReportExist()
     );
     if (!existsCheck.ok) {
       dailyReportFailed = true;
     } else if (existsCheck.value && !duplicate) {
-      console.info(noReportMessage);
+      console.info(
+        tag
+          ? chalk.yellow(
+            `A report tab named "${buildDailyTitle({ date: getTodaysFormattedDate(), tag })}" already exists. If you would like to create a duplicate, use the optional flag ${chalk.green('--duplicate')} in your reporting command, e.g. ${chalk.green(`qa-shadow-report --tag ${tag} --duplicate`)}.`
+          )
+          : noReportMessage
+      );
     } else {
       const daily = await runStep('Error occurred:', () =>
-        handleDailyReport({ csv, duplicate, cypress, playwright, maestro })
+        handleDailyReport({
+          csv,
+          duplicate,
+          cypress,
+          playwright,
+          maestro,
+          ...(tag ? { tag } : {}),
+        })
       );
       dailyReportFailed = !daily.ok;
     }

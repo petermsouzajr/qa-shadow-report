@@ -361,6 +361,25 @@ All commands require that test suite result data is present, in this example, th
   - `npx qa-shadow-report [framework] todays-report --duplicate`
   - Monthly summary duplicates must be created directly, using the command `npx qa-shadow-report [framework] monthly-summary --duplicate`.
 
+### To Tag a Run (check one ticket or branch)
+
+Use `--tag <value>` to put a label on the daily tab, so a test run for one ticket gets its own tab and does not mix with the normal daily report.
+
+For example, to check whether the branch for ticket `ENG-12343` breaks any tests:
+
+1. Check out the ticket's branch and run your tests as usual.
+2. Run `npx qa-shadow-report playwright --tag eng-12343`.
+3. A tab named `Aug 20, 2026 - eng-12343` is created (the date is today's date). Open it to see the results for that branch.
+
+Good to know:
+
+- Both `--tag eng-12343` and `--tag=eng-12343` work, with every framework, with the `todays-report` command, and with `--csv` (the file is named `Aug 20, 2026 - eng-12343.csv`).
+- Only letters, digits, `-`, `_` and `.` are kept in the tag. Anything else is removed, and a tag with nothing left is an error. Long tags are shortened so the tab title stays within Google Sheets' 100 character limit.
+- A tagged tab and the normal daily tab for the same day do not block each other. You can run both on the same day.
+- If the tagged tab already exists, nothing new is created, just like the normal daily report. Add `--duplicate` to create another one (`Aug 20, 2026 - eng-12343_153045`).
+- A tagged run skips the weekly and monthly summaries, and the summaries never include tagged tabs.
+- `--tag` cannot be used with `weekly-summary` or `monthly-summary`.
+
 ### Quick Command Reference
 
 - `npx qa-shadow-report [framework]` or `npx qasr [framework]` - Generates a monthly and daily report in Sheets, if none exist.
@@ -371,6 +390,7 @@ All commands require that test suite result data is present, in this example, th
 - `npx qasr-setup` - Initiates the setup process for Cypress, Playwright or Maestro.
 - `--csv` - Outputs the test results in the downloads folder (as configured in `shadowReportConfig.js`) in CSV format, if none exist.
 - `--duplicate` - Allows duplicate daily reports to be created.
+- `--tag <value>` - Names the daily tab `<date> - <value>` (for example `Aug 20, 2026 - eng-12343`) and skips the summaries.
 - `--help` - Outputs a summary of available commands and their usage.
 
 ### Setup and first run

@@ -10,6 +10,7 @@ import { spawn } from 'child_process';
 import { GOOGLE_KEYFILE_PATH, GOOGLE_SHEET_ID } from '../constants.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { parseTagArg } from './utils/parseTagArg.js';
 
 /**
  * Resolves the path to the postInstall.js script.
@@ -34,7 +35,16 @@ const resolvePostInstallScript = () => {
  * Supports generating daily and monthly reports with optional CSV output and duplication.
  */
 export async function run() {
-  const args = process.argv.slice(2);
+  // Take --tag and its value out first, so a value like "pw" is never read as a framework.
+  let tagInfo;
+  try {
+    tagInfo = parseTagArg(process.argv.slice(2));
+  } catch (error) {
+    console.error(chalk.red(`Error: ${error.message}`));
+    process.exit(1);
+    return;
+  }
+  const { tag, rawTag, args } = tagInfo;
   const commands = args.filter((arg) =>
     ['todays-report', 'monthly-summary', 'weekly-summary'].includes(arg)
   );
@@ -64,6 +74,16 @@ export async function run() {
     playwright: isPlaywright,
     maestro: isMaestro,
   };
+  if (tag) {
+    optionsPayload.tag = tag;
+    if (tag !== String(rawTag).trim()) {
+      console.info(
+        chalk.yellow(
+          `The --tag value "${String(rawTag).trim()}" was cleaned to "${tag}" (only letters, digits, "-", "_" and "." are kept).`
+        )
+      );
+    }
+  }
 
   if ((!GOOGLE_KEYFILE_PATH() || GOOGLE_SHEET_ID() === false) && !isCSV) {
     if (process.env.CI) {
@@ -110,6 +130,16 @@ export async function run() {
       chalk.green('playwright'),
       chalk.yellow('or'),
       chalk.green('maestro')
+    );
+    process.exit(1);
+  } else if (
+    tag &&
+    (command === 'monthly-summary' || command === 'weekly-summary')
+  ) {
+    console.error(
+      chalk.red(
+        'Error: --tag only applies to the daily report. Summaries are never tagged, so remove --tag from this command.'
+      )
     );
     process.exit(1);
   } else if (unsupportedCsvForSummary || unsupportedDuplicateCsvForSummary) {

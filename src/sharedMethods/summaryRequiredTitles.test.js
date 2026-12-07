@@ -125,6 +125,23 @@ describe('isSummaryRequired: existing summary tabs and daily tabs', () => {
     expect(await isSummaryRequired({ csv: false })).toBe(false);
   });
 
+  it('is not required when the only November tabs are tagged daily tabs', async () => {
+    getExistingTabTitlesInRange.mockResolvedValue([
+      'Nov 15, 2026 - eng-12343',
+      'Nov 16, 2026 - eng-12343_153045',
+      'Dec 1, 2026',
+    ]);
+    expect(await isSummaryRequired({ csv: false })).toBe(false);
+  });
+
+  it('is required when there are normal daily tabs next to tagged ones', async () => {
+    getExistingTabTitlesInRange.mockResolvedValue([
+      'Nov 15, 2026 - eng-12343',
+      'Nov 16, 2026',
+    ]);
+    expect(await isSummaryRequired({ csv: false })).toBe(true);
+  });
+
   it('ignores daily tabs from the same month of another year', async () => {
     getExistingTabTitlesInRange.mockResolvedValue(['Nov 15, 2025']);
     expect(await isSummaryRequired({ csv: false })).toBe(false);
