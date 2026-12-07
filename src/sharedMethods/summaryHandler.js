@@ -15,6 +15,7 @@ import {
   createNewWeeklyTab,
 } from '../google/googleSheetIntegration/createNewTab.js';
 import { deleteTab } from '../google/googleSheetIntegration/deleteTab.js';
+import { isTaggedDailyTitle } from './dailyTitles.js';
 import { HEADER_INDICATORS } from '../../constants.js';
 import {
   getCurrentTime,
@@ -415,6 +416,7 @@ export const handleWeeklySummary = async ({
       : summaryTitle;
     const { startDate, endDate } = getWeeklyDateRange();
     const weeklySheetTitles = existingSheetTitles.filter((title) => {
+      if (isTaggedDailyTitle(title)) return false;
       const tabDate = new Date(title);
       return tabDate >= startDate && tabDate <= endDate;
     });

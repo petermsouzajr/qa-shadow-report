@@ -23,6 +23,8 @@ ${chalk.bold('OPTIONS:')}
   ${chalk.gray('--csv')}              Output report in CSV format instead of Google Sheets
                        ${chalk.dim('(Note: Summaries not supported in CSV format)')}
   ${chalk.gray('--duplicate')}        Allow creating duplicate reports for the same day
+  ${chalk.gray('--tag <value>')}      Name the daily tab "<date> - <value>" (e.g. Aug 20, 2026 - eng-12343)
+                       ${chalk.dim('(Tagged runs skip the weekly and monthly summaries)')}
   ${chalk.gray('--help')}             Show this help message
 
 ${chalk.bold('SETUP:')}
@@ -40,6 +42,9 @@ ${chalk.bold('EXAMPLES:')}
 
   ${chalk.dim('# Create duplicate daily report (useful for multiple test runs per day):')}
   ${chalk.green('qa-shadow-report playwright todays-report --duplicate')}
+
+  ${chalk.dim('# Run for one ticket: creates the tab "<date> - eng-12343" and no summaries:')}
+  ${chalk.green('qa-shadow-report playwright --tag eng-12343')}
 
   ${chalk.dim('# Shorthand commands:')}
   ${chalk.green('qasr cy')}              ${chalk.dim('(same as: qa-shadow-report cypress)')}

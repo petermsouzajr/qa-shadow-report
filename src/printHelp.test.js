@@ -27,10 +27,12 @@ describe('printHelp', () => {
     printHelp();
     const output = log.mock.calls[0][0].replace(/\u001b\[[0-9;]*m/g, '');
 
-    for (const entry of ['cypress', 'cy', 'playwright', 'pw', 'maestro', 'ms', 'todays-report', 'weekly-summary', 'monthly-summary', '--csv', '--duplicate', '--help']) {
+    for (const entry of ['cypress', 'cy', 'playwright', 'pw', 'maestro', 'ms', 'todays-report', 'weekly-summary', 'monthly-summary', '--csv', '--duplicate', '--tag <value>', '--help']) {
       expect(output).toContain(entry);
     }
     expect(output).toContain('Summaries not supported in CSV format');
+    expect(output).toContain('qa-shadow-report playwright --tag eng-12343');
+    expect(output).toContain('Aug 20, 2026 - eng-12343');
   });
 
   it('shows setup, examples, documentation, and configuration requirements', () => {

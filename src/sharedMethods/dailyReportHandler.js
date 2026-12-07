@@ -6,6 +6,7 @@ import {
 import { deleteTab } from '../google/googleSheetIntegration/deleteTab.js';
 import { loadJSON } from '../sharedMethods/dataHandler.js';
 import { getCurrentTime, getTodaysFormattedDate } from './dateFormatting.js';
+import { buildDailyTitle, getMaxTagLength } from './dailyTitles.js';
 import { createMergeQueries } from '../dailyReportMethods/reportGeneration/reportGenerationHelpers.js';
 import { getTabIdFromTitle } from '../google/sheetDataMethods/getSheetInfo.js';
 import {
@@ -78,6 +79,7 @@ const removeHalfBuiltTab = async (tabId, title) => {
  * @param {boolean} options.cypress - If true, parses test result JSON in cypress format.
  * @param {boolean} options.playwright - If true, parses test result JSON in playwright format.
  * @param {boolean} [options.maestro] - If true, reads Maestro JUnit XML + step logs + flow YAML.
+ * @param {string} [options.tag] - Sanitized --tag value. The tab is named "<date> - <tag>".
  * */
 export const handleDailyReport = async ({
   csv,
@@ -85,11 +87,24 @@ export const handleDailyReport = async ({
   cypress,
   playwright,
   maestro = false,
+  tag,
 }) => {
   try {
     const todaysDate = getTodaysFormattedDate();
     const currentTime = getCurrentTime();
-    const todaysTitle = duplicate ? `${todaysDate}_${currentTime}` : todaysDate;
+    const todaysTitle = buildDailyTitle({
+      date: todaysDate,
+      tag,
+      duplicate,
+      time: currentTime,
+    });
+    if (tag && tag.length > getMaxTagLength(todaysDate)) {
+      console.warn(
+        chalk.yellow(
+          `The tag is too long for a Google Sheets tab title (100 characters), so it was shortened to "${todaysTitle}".`
+        )
+      );
+    }
     let testPayload;
     if (maestro) {
       // Maestro results are shaped like Cypress results, so the rest of the
@@ -144,10 +159,22 @@ export const handleDailyReport = async ({
         paddedOriginalHeader, // Column names, padded to 12 columns
         ...fullDailyPayload.bodyPayload, // Already 2D, each row is 12 columns
       ];
-      saveCSV(reportPayload, duplicate);
+      // The tag is only passed when used, so untagged runs call saveCSV as before.
+      if (tag) {
+        saveCSV(reportPayload, duplicate, tag);
+      } else {
+        saveCSV(reportPayload, duplicate);
+      }
     } else {
-      const todaysReportExists = await doesTodaysReportExist();
-      const noReportMessage = chalk.yellow(`Today\`s report already exists.
+      const todaysReportExists = await doesTodaysReportExist({ tag });
+      const noReportMessage = tag
+        ? chalk.yellow(`A report tab named "${todaysTitle}" already exists.
+      If you would like to create a duplicate, use the optional flag ${chalk.green(
+    '--duplicate'
+  )} in your reporting command,e.g. ${chalk.yellow(
+  `qa-shadow-report --tag ${tag} --duplicate`
+)}.`)
+        : chalk.yellow(`Today\`s report already exists.
       If you would like to create a duplicate, use the optional flag ${chalk.green(
     '--duplicate'
   )} in your reporting command,e.g. ${chalk.yellow(
@@ -279,7 +306,13 @@ export const handleDailyReport = async ({
             await batchUpdateMasterSheet(maestroStylePayload);
           }
         }
-        console.info(chalk.green(`Daily Report created for ${todaysDate}.`));
+        console.info(
+          chalk.green(
+            tag
+              ? `Daily Report created for ${todaysDate} in tab "${todaysTitle}".`
+              : `Daily Report created for ${todaysDate}.`
+          )
+        );
       } catch (error) {
         // Best effort: remove the half-built tab so the next run is not blocked by it.
         await removeHalfBuiltTab(destinationTabId, todaysTitle);
