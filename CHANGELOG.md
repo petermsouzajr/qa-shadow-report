@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.3.0 - 2026-12-07
+
 ### Added
 
 - `--tag <value>` (also `--tag=<value>`) for ticket-specific daily runs. `qa-shadow-report playwright --tag eng-12343` creates the daily tab `Aug 20, 2026 - eng-12343` (and the CSV file `Aug 20, 2026 - eng-12343.csv` with `--csv`). Works with every framework and the `todays-report` command. Only letters, digits, `-`, `_` and `.` are kept in the tag, and the tab title is kept within Google Sheets' 100 character limit.
