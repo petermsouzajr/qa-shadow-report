@@ -296,6 +296,45 @@ describe('summary handlers: tab creation, cleanup and request shape', () => {
       expect(printed(infoSpy)).toMatch(/Weekly Summary created/);
     });
 
+    it('leaves tagged daily tabs out of the weekly summary, even if the engine reads them as dates', async () => {
+      getExistingTabTitlesInWeeklyRange.mockResolvedValue([
+        'Dec 8, 2026',
+        'Dec 8, 2026 - eng-12343',
+        'Dec 9, 2026 - eng-12343_153045',
+      ]);
+      const Base = globalThis.Date;
+      // Reads only the date part of a string, like a lenient JavaScript engine.
+      globalThis.Date = class LenientDate extends Base {
+        constructor(...args) {
+          if (typeof args[0] === 'string') {
+            const match = args[0].match(/^[A-Z][a-z]{2} \d{1,2}, \d{4}/);
+            if (match) args[0] = match[0];
+          }
+          super(...args);
+        }
+      };
+      try {
+        await handleWeeklySummary({ csv: false, duplicate: false });
+      } finally {
+        globalThis.Date = Base;
+      }
+
+      expect(constructWeeklyPayloadForCopyPaste).toHaveBeenCalledTimes(1);
+      expect(constructWeeklyPayloadForCopyPaste.mock.calls[0][0]).toEqual([
+        'Dec 8, 2026',
+      ]);
+    });
+
+    it('creates no weekly tab when the only tabs in the week are tagged', async () => {
+      getExistingTabTitlesInWeeklyRange.mockResolvedValue([
+        'Dec 8, 2026 - eng-12343',
+      ]);
+      await handleWeeklySummary({ csv: false, duplicate: false });
+
+      expect(createNewWeeklyTab).not.toHaveBeenCalled();
+      expect(printed(infoSpy)).toMatch(/No daily report tabs were found/);
+    });
+
     it('sends flat request lists', async () => {
       await handleWeeklySummary({ csv: false, duplicate: false });
 

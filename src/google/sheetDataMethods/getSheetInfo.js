@@ -8,6 +8,7 @@ import { getTopLevelSpreadsheetData } from '../googleSheetIntegration/getSheetDa
 import { dataObjects } from '../../index.js';
 import { createSummaryTitle } from './createTabNames.js';
 import { createWeeklySummaryTitle } from '../../sharedMethods/summaryHandler.js';
+import { isTaggedDailyTitle } from '../../sharedMethods/dailyTitles.js';
 import {
   FOOTER_ROW,
   HEADER_INDICATORS,
@@ -126,6 +127,8 @@ export const getExistingTabTitlesInWeeklyRange = async () => {
     }
 
     return titles.filter((title) => {
+      // Tagged tabs ("Aug 20, 2026 - eng-12343") are experiments, not part of the week.
+      if (isTaggedDailyTitle(title)) return false;
       const tabDate = new Date(title);
       return tabDate >= startDate && tabDate <= endDate;
     });
