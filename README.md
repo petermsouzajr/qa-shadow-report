@@ -227,7 +227,7 @@ qa-shadow-report reads [Maestro](https://maestro.dev) flow results. A Maestro fl
 
 **It works with no changes to your flows, and gets better with labels.** With no labels at all, each flow is one row, so you get a basic report on day one. Every label you add turns one step into its own row with its own team, category and case ID. You can start with none and label only the checks you care about most.
 
-**1. Label the steps you want as rows.** Use Maestro's `label:` field with the same `[tags]` you would put in a Cypress or Playwright title: team, category, and a case ID such as `[C1043]`.
+**1. Label the steps you want as rows.** Use Maestro's `label:` field with the same `[tags]` you would put in a Cypress or Playwright title: team, category, and a case ID such as `[C1043]`. Put the team tag at the front, like the team in a Cypress `describe('[Windsor] ...')`, and put the case ID and category at the end.
 
 ```yaml
 # maestro/mobile/checkout/saved-card.yaml
@@ -237,13 +237,13 @@ name: checkout with saved card
 - launchApp
 - assertVisible:
     id: "saved-card"
-    label: "[Checkout][smoke][C1042] shows the saved card"
+    label: "[Checkout] shows the saved card [C1042][smoke]"
 - tapOn:
     id: "pay"
-    label: "[Checkout][smoke][C1043] completes payment with saved card"
+    label: "[Checkout] completes payment with saved card [C1043][smoke]"
 - assertVisible:
     text: "Receipt sent"
-    label: "[Checkout][regression][C1044] sends a receipt"
+    label: "[Checkout] sends a receipt [C1044][regression]"
 ```
 
 - Steps without a label are not reported, but if one fails the flow still shows a failed row (see below).
@@ -277,7 +277,7 @@ module.exports = {
 
 **Tips for writing flows that report well**
 
-- Everything here uses normal Maestro features (`label:`, `optional:`, `runFlow`, folders, the JUnit report). The only extra work is adding `[Team][category][Case ID]` tags to the labels you want as rows, the same tags you would put in a Cypress or Playwright title.
+- Everything here uses normal Maestro features (`label:`, `optional:`, `runFlow`, folders, the JUnit report). The only extra work is adding `[Team] label text [Case ID][category]` tags to the labels you want as rows, the same tags you would put in a Cypress or Playwright title.
 - Keep one flow per behavior, and put shared setup (log in, seed data) in a `runFlow` subflow. Labels inside a subflow are ignored, so keep the checks you want reported in the main flow.
 - Label every check you want to track. An unlabeled step that fails still gets a failed row, but it has no case ID, and its category is blank when the flow's labels use different categories.
 - Use `optional: true` only for checks that really are optional. A failed optional check is still shown as failed, so a soft check is tracked and not hidden.
