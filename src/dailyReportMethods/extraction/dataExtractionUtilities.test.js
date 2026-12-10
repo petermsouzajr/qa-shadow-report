@@ -429,6 +429,14 @@ describe('Extraction Functions', () => {
       expect(result).toBe('Test');
     });
 
+    it('should collapse the double space left by a tag in the middle of the title', () => {
+      expect(
+        extractTestNameFromFullTitle(
+          '[ProfileCrafters][smoke] Profile [DataTeam] sends the usage event [C304]'
+        )
+      ).toBe('Profile sends the usage event');
+    });
+
     it('should throw TypeError if fullTitle is not a string', () => {
       expect(() => extractTestNameFromFullTitle(123)).toThrow(
         'The "fullTitle" argument must be a string.'

@@ -152,6 +152,22 @@ export const readFlowLabels = (flowPath) => {
 };
 
 /**
+ * Reads the `name:` the flow sets in its YAML header, if any.
+ * Maestro's JUnit report uses the file name when a flow has no `name:`, so the
+ * report alone cannot tell an explicit name from a derived one. The YAML can.
+ * @param {string} flowPath - Absolute path to the flow YAML.
+ * @returns {string} The explicit name, or '' when the header has none.
+ */
+export const readFlowName = (flowPath) => {
+  const documents = yaml.loadAll(fs.readFileSync(flowPath, 'utf8'));
+  const header = documents.find(
+    (doc) => doc && typeof doc === 'object' && !Array.isArray(doc)
+  );
+  const name = header?.name;
+  return typeof name === 'string' ? name.trim() : '';
+};
+
+/**
  * Pulls the command body from a commands.json entry (`{ command: { tapOnElement: {...} } }`).
  * @param {Object} entry - A commands.json entry.
  * @returns {Object} The command body (may be empty).
@@ -271,6 +287,27 @@ const buildTest = ({ fullTitle, state, duration, error }) => ({
 });
 
 /**
+ * Lists the flow-level tags from Maestro `properties:` and `tags:`.
+ * @param {Object} properties - JUnit properties (team, category, caseId, tags).
+ * @param {Array<string>} [keys] - Which `properties:` keys to read.
+ * @returns {Array<string>} Tags in order, without duplicates.
+ */
+const flowTagList = (properties = {}, keys = FLOW_TAG_PROPERTIES) => {
+  const tags = [];
+  const addAll = (value) =>
+    String(value)
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .forEach((t) => tags.push(t));
+  keys.forEach((key) => {
+    if (properties[key]) addAll(properties[key]);
+  });
+  if (properties.tags) addAll(properties.tags);
+  return [...new Set(tags)];
+};
+
+/**
  * Builds a title with flow-level tags from Maestro `properties:` and `tags:`.
  * Tags that are already in the name are not repeated.
  * @param {string} baseName - The test name.
@@ -278,28 +315,41 @@ const buildTest = ({ fullTitle, state, duration, error }) => ({
  * @returns {string} e.g. `[Profile][smoke][C2210] edit avatar`.
  */
 export const buildFlowTitle = (baseName, properties = {}) => {
-  const tags = [];
-  FLOW_TAG_PROPERTIES.forEach((key) => {
-    if (properties[key]) {
-      String(properties[key])
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .forEach((t) => tags.push(t));
-    }
-  });
-  if (properties.tags) {
-    String(properties.tags)
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean)
-      .forEach((t) => tags.push(t));
-  }
-  const unique = [...new Set(tags)].filter(
+  const unique = flowTagList(properties).filter(
     (t) => !baseName.includes(`[${t}]`) && /^[\w#-]+$/.test(t)
   );
   const prefix = unique.map((t) => `[${t}]`).join('');
   return prefix ? `${prefix} ${baseName}` : baseName;
+};
+
+/**
+ * Matches a bracket tag that reads as a test case ID, like C123 or QA-12.
+ * Same rule the report uses to find the case ID in a title.
+ */
+const CASE_ID_LIKE = /^[a-zA-Z#-]+[0-9]/;
+
+/**
+ * Builds the title of a labeled check the way Cypress builds it from a `describe`:
+ * the flow header (team, category, `tags:`, and the `name:` if set) comes first,
+ * then the label. A label can add more tags but never removes a header one.
+ * The header `caseId` is left out: each label has its own case ID.
+ * @param {string} label - The step label.
+ * @param {string} flowName - The flow name from the JUnit report (see titleFromLabel).
+ * @param {Object} properties - JUnit properties of the flow.
+ * @param {string} explicitName - The flow's `name:` from its YAML, or ''.
+ * @returns {string} e.g. `[Profile][smoke] Profile edit saves the name [C302][usability]`.
+ */
+const labeledRowTitle = (label, flowName, properties, explicitName) => {
+  const tags = flowTagList(properties, ['team', 'category']).filter(
+    (t) => /^[\w#-]+$/.test(t) && !CASE_ID_LIKE.test(t)
+  );
+  const prefix = tags.map((t) => `[${t}]`).join('');
+  // A label that is only tags already gets the flow name from titleFromLabel.
+  const hasText = label.replace(/\[[^\]]+\]/g, '').trim() !== '';
+  const labelTitle = titleFromLabel(label, flowName);
+  const named =
+    explicitName && hasText ? `${explicitName} ${labelTitle}` : labelTitle;
+  return prefix ? `${prefix} ${named}` : named;
 };
 
 /**
@@ -356,9 +406,10 @@ const flowModeTests = (flow) => [
  * @param {Object} flow - Parsed JUnit flow.
  * @param {Array<Object>} commands - Entries from the flow's commands JSON.
  * @param {Array<string>|null} yamlLabels - Labels from the YAML, or null when the YAML is unavailable.
+ * @param {string} [yamlName] - The `name:` set in the flow's YAML header ('' or omitted when it has none).
  * @returns {Array<Object>} Tests (empty when the flow has no labels).
  */
-export const stepModeTests = (flow, commands, yamlLabels) => {
+export const stepModeTests = (flow, commands, yamlLabels, yamlName = '') => {
   const topLevel = commands.filter((entry) => !entry?.metadata?.depth);
   const executedByLabel = new Map();
   topLevel.forEach((entry) => {
@@ -399,7 +450,7 @@ export const stepModeTests = (flow, commands, yamlLabels) => {
   }
 
   const tests = rows.map(({ label, entry }) => {
-    const fullTitle = titleFromLabel(label, flow.name);
+    const fullTitle = labeledRowTitle(label, flow.name, flow.properties, yamlName);
     if (!entry) {
       return buildTest({
         fullTitle,
@@ -530,9 +581,11 @@ export const transformMaestroToFriendlyFormat = ({
         );
       }
       let yamlLabels = null;
+      let yamlName = '';
       if (flowPath) {
         try {
           yamlLabels = readFlowLabels(flowPath);
+          yamlName = readFlowName(flowPath);
         } catch (error) {
           console.warn(
             chalk.yellow(
@@ -547,7 +600,12 @@ export const transformMaestroToFriendlyFormat = ({
           )
         );
       }
-      tests = stepModeTests(flow, Array.isArray(commands) ? commands : [], yamlLabels);
+      tests = stepModeTests(
+        flow,
+        Array.isArray(commands) ? commands : [],
+        yamlLabels,
+        yamlName
+      );
     } else if (outputFiles.length > 0) {
       console.warn(
         chalk.yellow(

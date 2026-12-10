@@ -28,6 +28,8 @@ expected-report.csv                 the CSV QASR must produce from this run
 | `profile/edit-profile` | no labels: one row from flow `properties` (team, caseId) and `tags` |
 | `profile/notification-settings` | labeled `tapOn` fails (C6203), C6204 never runs |
 
+Labeled rows get their flow's `name:` in front of the label text (the flow header works like a Cypress `describe`).
+
 Test: `src/sharedMethods/maestroDummyRun.test.js`.
 
 Honest limits: error texts, field names and the step log shape are copied from the real run,
