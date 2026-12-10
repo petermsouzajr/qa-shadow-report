@@ -267,9 +267,12 @@ export const extractTestNameFromFullTitle = (fullTitle = '') => {
     throw new TypeError('The "fullTitle" argument must be a string.');
   }
 
-  // Remove bracketed content and trailing commas, then trim any whitespace
+  // Remove bracketed content and trailing commas, then trim any whitespace.
+  // A tag in the middle of a title ("Profile [DataTeam] sends...") leaves two
+  // spaces behind, so runs of whitespace are collapsed to one.
   const testName = fullTitle
     .replace(/\[[^\]]+\]/g, '')
+    .replace(/\s{2,}/g, ' ')
     .trim()
     .replace(/(,\s*)+$/, '')
     .trim();

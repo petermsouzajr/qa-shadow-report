@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Maestro: the flow header now works like a Cypress `describe`. Its `properties: team:`, `properties: category:` and `tags:` are added to every labeled check, and a label can add more teams or categories on top (they combine and repeat tags count once, the same as Cypress and Playwright). The header `caseId` is still only used for flows with no labels. A label cannot remove a header team or category.
+- **Visible change for existing Maestro users:** when a flow sets `name:` in its YAML header, that name is now added in front of each labeled check's test name (for example `name: Profile` and the label `shows the avatar [C301]` give "Profile shows the avatar"), like the `describe` text in Cypress names. Flows without `name:` keep the same names as before.
+- Test names no longer keep a double space when a `[tag]` sits in the middle of a title (for example `Profile [DataTeam] sends the usage event` is now "Profile sends the usage event"). This applies to Cypress, Playwright and Maestro.
+
 ## 2.3.0 - 2026-12-07
 
 ### Added

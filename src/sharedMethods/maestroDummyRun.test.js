@@ -18,35 +18,35 @@ const OUTPUT_DIR = path.join(ROOT, 'maestro-results');
 // Rows stay in the order the steps ran inside each flow.
 const OPTIONAL_FAILED = 'optional check failed (non-blocking)';
 const EXPECTED_ROWS = [
-  ['appointments', 'book-visit', 'shows available providers', 'smoke', 'Appointments', 'passed', 'C5101', '', "'0:0:612"],
-  ['appointments', 'book-visit', 'shows open time slots', 'smoke', 'Appointments', 'passed', 'C5102', '', "'0:0:455"],
-  ['appointments', 'book-visit', 'confirms the visit', 'smoke', 'Appointments', 'passed', 'C5103', '', "'0:0:821"],
-  ['appointments', 'book-visit', 'offers to add the visit to the calendar', 'regression', 'Appointments', 'passed', 'C5104', '', "'0:0:402"],
-  ['appointments', 'cancel-visit', 'lists the upcoming visit', 'regression', 'Appointments', 'passed', 'C5201', '', "'0:0:533"],
-  ['appointments', 'cancel-visit', 'dismisses the reschedule prompt when shown', 'regression', 'Appointments', 'skipped', 'C5202', '', "'0:0:0"],
-  ['appointments', 'cancel-visit', 'confirms the cancellation', 'smoke', 'Appointments', 'passed', 'C5203', '', "'0:0:702"],
-  ['medications', 'add-medication', 'finds the medication by name', 'smoke', 'Medications', 'passed', 'C4101', '', "'0:0:744"],
-  ['medications', 'add-medication', 'shows dosage options', 'smoke', 'Medications', 'passed', 'C4102', '', "'0:0:391"],
-  ['medications', 'add-medication', 'shows an interaction hint', 'regression', 'Medications', 'failed', 'C4103', OPTIONAL_FAILED, "'0:17:663"],
-  ['medications', 'add-medication', 'lists the new medication', 'smoke', 'Medications', 'passed', 'C4104', '', "'0:0:517"],
-  ['medications', 'add-medication', 'sets a default reminder', 'regression', 'Medications', 'passed', 'C4105', '', "'0:0:366"],
-  ['medications', 'refill-request', 'shows the active prescription', 'smoke', 'Medications', 'passed', 'C4201', '', "'0:0:588"],
-  ['medications', 'refill-request', 'confirms the refill request', 'smoke', 'Medications', 'failed', 'C4202', 'Assertion is false: "Refill requested" is visible', "'0:18:204"],
-  ['medications', 'refill-request', 'shows the pickup pharmacy', 'regression', 'Medications', 'not run', 'C4203', 'blocked by C4202', "'0:0:0"],
-  ['medications', 'refill-request', 'shows the ready time', 'regression', 'Medications', 'not run', 'C4204', 'blocked by C4202', "'0:0:0"],
-  ['onboarding', 'login', 'launches a clean app', 'smoke', 'Onboarding', 'passed', 'C3010', '', "'0:3:560"],
-  ['onboarding', 'login', 'greets the returning user', 'smoke', 'Onboarding', 'passed', 'C3011', '', "'0:0:940"],
-  ['onboarding', 'login', 'offers biometric login', 'regression', 'Onboarding', 'passed', 'C3012', '', "'0:0:377"],
-  ['onboarding', 'sign-up', 'shows the sign up form', 'smoke', 'Onboarding', 'passed', 'C3101', '', "'0:0:702"],
-  ['onboarding', 'sign-up', 'shows password strength', 'regression', 'Onboarding', 'passed', 'C3102', '', "'0:0:412"],
+  ['appointments', 'book-visit', 'book a video visit shows available providers', 'smoke', 'Appointments', 'passed', 'C5101', '', "'0:0:612"],
+  ['appointments', 'book-visit', 'book a video visit shows open time slots', 'smoke', 'Appointments', 'passed', 'C5102', '', "'0:0:455"],
+  ['appointments', 'book-visit', 'book a video visit confirms the visit', 'smoke', 'Appointments', 'passed', 'C5103', '', "'0:0:821"],
+  ['appointments', 'book-visit', 'book a video visit offers to add the visit to the calendar', 'regression', 'Appointments', 'passed', 'C5104', '', "'0:0:402"],
+  ['appointments', 'cancel-visit', 'cancel a booked visit lists the upcoming visit', 'regression', 'Appointments', 'passed', 'C5201', '', "'0:0:533"],
+  ['appointments', 'cancel-visit', 'cancel a booked visit dismisses the reschedule prompt when shown', 'regression', 'Appointments', 'skipped', 'C5202', '', "'0:0:0"],
+  ['appointments', 'cancel-visit', 'cancel a booked visit confirms the cancellation', 'smoke', 'Appointments', 'passed', 'C5203', '', "'0:0:702"],
+  ['medications', 'add-medication', 'add a medication finds the medication by name', 'smoke', 'Medications', 'passed', 'C4101', '', "'0:0:744"],
+  ['medications', 'add-medication', 'add a medication shows dosage options', 'smoke', 'Medications', 'passed', 'C4102', '', "'0:0:391"],
+  ['medications', 'add-medication', 'add a medication shows an interaction hint', 'regression', 'Medications', 'failed', 'C4103', OPTIONAL_FAILED, "'0:17:663"],
+  ['medications', 'add-medication', 'add a medication lists the new medication', 'smoke', 'Medications', 'passed', 'C4104', '', "'0:0:517"],
+  ['medications', 'add-medication', 'add a medication sets a default reminder', 'regression', 'Medications', 'passed', 'C4105', '', "'0:0:366"],
+  ['medications', 'refill-request', 'request a refill shows the active prescription', 'smoke', 'Medications', 'passed', 'C4201', '', "'0:0:588"],
+  ['medications', 'refill-request', 'request a refill confirms the refill request', 'smoke', 'Medications', 'failed', 'C4202', 'Assertion is false: "Refill requested" is visible', "'0:18:204"],
+  ['medications', 'refill-request', 'request a refill shows the pickup pharmacy', 'regression', 'Medications', 'not run', 'C4203', 'blocked by C4202', "'0:0:0"],
+  ['medications', 'refill-request', 'request a refill shows the ready time', 'regression', 'Medications', 'not run', 'C4204', 'blocked by C4202', "'0:0:0"],
+  ['onboarding', 'login', 'log in with a saved account launches a clean app', 'smoke', 'Onboarding', 'passed', 'C3010', '', "'0:3:560"],
+  ['onboarding', 'login', 'log in with a saved account greets the returning user', 'smoke', 'Onboarding', 'passed', 'C3011', '', "'0:0:940"],
+  ['onboarding', 'login', 'log in with a saved account offers biometric login', 'regression', 'Onboarding', 'passed', 'C3012', '', "'0:0:377"],
+  ['onboarding', 'sign-up', 'sign up with email shows the sign up form', 'smoke', 'Onboarding', 'passed', 'C3101', '', "'0:0:702"],
+  ['onboarding', 'sign-up', 'sign up with email shows password strength', 'regression', 'Onboarding', 'passed', 'C3102', '', "'0:0:412"],
   ['onboarding', 'sign-up', 'unlabeled step failed in sign up with email', '', 'Onboarding', 'failed', '', 'Element not found: Id matching regex: continue_button', "'0:17:481"],
-  ['onboarding', 'sign-up', 'asks to verify the email', 'smoke', 'Onboarding', 'not run', 'C3103', 'blocked by unlabeled step', "'0:0:0"],
-  ['onboarding', 'sign-up', 'offers to resend the code', 'regression', 'Onboarding', 'not run', 'C3104', 'blocked by unlabeled step', "'0:0:0"],
+  ['onboarding', 'sign-up', 'sign up with email asks to verify the email', 'smoke', 'Onboarding', 'not run', 'C3103', 'blocked by unlabeled step', "'0:0:0"],
+  ['onboarding', 'sign-up', 'sign up with email offers to resend the code', 'regression', 'Onboarding', 'not run', 'C3104', 'blocked by unlabeled step', "'0:0:0"],
   ['profile', 'edit-profile', 'edit profile details', 'smoke', 'Profile', 'passed', 'C6100', '', "'0:9:671"],
-  ['profile', 'notification-settings', 'shows the push notification toggle', 'smoke', 'Profile', 'passed', 'C6201', '', "'0:0:509"],
-  ['profile', 'notification-settings', 'turns on medication reminders', 'regression', 'Profile', 'passed', 'C6202', '', "'0:1:960"],
-  ['profile', 'notification-settings', 'accepts the system permission prompt', 'regression', 'Profile', 'failed', 'C6203', 'Element not found: Text matching regex: Allow reminders', "'0:17:722"],
-  ['profile', 'notification-settings', 'shows reminders enabled', 'smoke', 'Profile', 'not run', 'C6204', 'blocked by C6203', "'0:0:0"],
+  ['profile', 'notification-settings', 'change notification settings shows the push notification toggle', 'smoke', 'Profile', 'passed', 'C6201', '', "'0:0:509"],
+  ['profile', 'notification-settings', 'change notification settings turns on medication reminders', 'regression', 'Profile', 'passed', 'C6202', '', "'0:1:960"],
+  ['profile', 'notification-settings', 'change notification settings accepts the system permission prompt', 'regression', 'Profile', 'failed', 'C6203', 'Element not found: Text matching regex: Allow reminders', "'0:17:722"],
+  ['profile', 'notification-settings', 'change notification settings shows reminders enabled', 'smoke', 'Profile', 'not run', 'C6204', 'blocked by C6203', "'0:0:0"],
 ].map(([area, spec, name, category, team, state, caseId, error, speed]) => [
   area, spec, name, 'mobile', category, team, '', '', state, caseId, error, speed,
 ]);
@@ -125,7 +125,7 @@ describe('Oog Health dummy Maestro run (synthetic, modeled on Maestro 2.12)', ()
     ]);
     expect(byTitle['edit profile details'][9]).toBe('C6100');
     // Labeled runFlow gets a row; the label inside the subflow (C9001, C9002) does not.
-    expect(byTitle['launches a clean app'][9]).toBe('C3010');
+    expect(byTitle['log in with a saved account launches a clean app'][9]).toBe('C3010');
     expect(bodyPayload.some((row) => ['C9001', 'C9002'].includes(row[9]))).toBe(false);
     // Unlabeled failing step keeps the flow's team and has no case ID.
     expect(byTitle['unlabeled step failed in sign up with email'][5]).toBe('Onboarding');

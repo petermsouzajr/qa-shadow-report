@@ -81,7 +81,7 @@ exports[`handleDailyReport Google Sheets requests Cypress run: sends exactly the
         [
           "cart",
           "shopping",
-          "Shopping cart  adds an item",
+          "Shopping cart adds an item",
           "ui",
           "smoke",
           "Cart",
@@ -95,7 +95,7 @@ exports[`handleDailyReport Google Sheets requests Cypress run: sends exactly the
         [
           "cart",
           "shopping",
-          "Shopping cart  applies a coupon",
+          "Shopping cart applies a coupon",
           "ui",
           "regression",
           "Cart",
@@ -109,7 +109,7 @@ exports[`handleDailyReport Google Sheets requests Cypress run: sends exactly the
         [
           "cart",
           "shopping",
-          "Shopping cart  removes an item",
+          "Shopping cart removes an item",
           "ui",
           "regression",
           "Cart",
@@ -123,7 +123,7 @@ exports[`handleDailyReport Google Sheets requests Cypress run: sends exactly the
         [
           "login",
           "login",
-          "Login  accepts valid credentials",
+          "Login accepts valid credentials",
           "api",
           "smoke",
           "Auth",
@@ -137,7 +137,7 @@ exports[`handleDailyReport Google Sheets requests Cypress run: sends exactly the
         [
           "login",
           "login",
-          "Login  locks after 5 attempts",
+          "Login locks after 5 attempts",
           "api",
           "regression",
           "Auth",
@@ -946,7 +946,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "appointments",
           "book-visit",
-          "shows available providers",
+          "book a video visit shows available providers",
           "mobile",
           "smoke",
           "Appointments",
@@ -960,7 +960,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "appointments",
           "book-visit",
-          "shows open time slots",
+          "book a video visit shows open time slots",
           "mobile",
           "smoke",
           "Appointments",
@@ -974,7 +974,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "appointments",
           "book-visit",
-          "confirms the visit",
+          "book a video visit confirms the visit",
           "mobile",
           "smoke",
           "Appointments",
@@ -988,7 +988,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "appointments",
           "book-visit",
-          "offers to add the visit to the calendar",
+          "book a video visit offers to add the visit to the calendar",
           "mobile",
           "regression",
           "Appointments",
@@ -1002,7 +1002,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "appointments",
           "cancel-visit",
-          "lists the upcoming visit",
+          "cancel a booked visit lists the upcoming visit",
           "mobile",
           "regression",
           "Appointments",
@@ -1016,7 +1016,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "appointments",
           "cancel-visit",
-          "dismisses the reschedule prompt when shown",
+          "cancel a booked visit dismisses the reschedule prompt when shown",
           "mobile",
           "regression",
           "Appointments",
@@ -1030,7 +1030,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "appointments",
           "cancel-visit",
-          "confirms the cancellation",
+          "cancel a booked visit confirms the cancellation",
           "mobile",
           "smoke",
           "Appointments",
@@ -1044,7 +1044,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "add-medication",
-          "finds the medication by name",
+          "add a medication finds the medication by name",
           "mobile",
           "smoke",
           "Medications",
@@ -1058,7 +1058,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "add-medication",
-          "shows dosage options",
+          "add a medication shows dosage options",
           "mobile",
           "smoke",
           "Medications",
@@ -1072,7 +1072,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "add-medication",
-          "shows an interaction hint",
+          "add a medication shows an interaction hint",
           "mobile",
           "regression",
           "Medications",
@@ -1086,7 +1086,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "add-medication",
-          "lists the new medication",
+          "add a medication lists the new medication",
           "mobile",
           "smoke",
           "Medications",
@@ -1100,7 +1100,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "add-medication",
-          "sets a default reminder",
+          "add a medication sets a default reminder",
           "mobile",
           "regression",
           "Medications",
@@ -1114,7 +1114,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "refill-request",
-          "shows the active prescription",
+          "request a refill shows the active prescription",
           "mobile",
           "smoke",
           "Medications",
@@ -1128,7 +1128,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "refill-request",
-          "confirms the refill request",
+          "request a refill confirms the refill request",
           "mobile",
           "smoke",
           "Medications",
@@ -1142,7 +1142,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "refill-request",
-          "shows the pickup pharmacy",
+          "request a refill shows the pickup pharmacy",
           "mobile",
           "regression",
           "Medications",
@@ -1156,7 +1156,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "medications",
           "refill-request",
-          "shows the ready time",
+          "request a refill shows the ready time",
           "mobile",
           "regression",
           "Medications",
@@ -1170,7 +1170,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "onboarding",
           "login",
-          "launches a clean app",
+          "log in with a saved account launches a clean app",
           "mobile",
           "smoke",
           "Onboarding",
@@ -1184,7 +1184,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "onboarding",
           "login",
-          "greets the returning user",
+          "log in with a saved account greets the returning user",
           "mobile",
           "smoke",
           "Onboarding",
@@ -1198,7 +1198,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "onboarding",
           "login",
-          "offers biometric login",
+          "log in with a saved account offers biometric login",
           "mobile",
           "regression",
           "Onboarding",
@@ -1212,7 +1212,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "onboarding",
           "sign-up",
-          "shows the sign up form",
+          "sign up with email shows the sign up form",
           "mobile",
           "smoke",
           "Onboarding",
@@ -1226,7 +1226,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "onboarding",
           "sign-up",
-          "shows password strength",
+          "sign up with email shows password strength",
           "mobile",
           "regression",
           "Onboarding",
@@ -1254,7 +1254,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "onboarding",
           "sign-up",
-          "asks to verify the email",
+          "sign up with email asks to verify the email",
           "mobile",
           "smoke",
           "Onboarding",
@@ -1268,7 +1268,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "onboarding",
           "sign-up",
-          "offers to resend the code",
+          "sign up with email offers to resend the code",
           "mobile",
           "regression",
           "Onboarding",
@@ -1296,7 +1296,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "profile",
           "notification-settings",
-          "shows the push notification toggle",
+          "change notification settings shows the push notification toggle",
           "mobile",
           "smoke",
           "Profile",
@@ -1310,7 +1310,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "profile",
           "notification-settings",
-          "turns on medication reminders",
+          "change notification settings turns on medication reminders",
           "mobile",
           "regression",
           "Profile",
@@ -1324,7 +1324,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "profile",
           "notification-settings",
-          "accepts the system permission prompt",
+          "change notification settings accepts the system permission prompt",
           "mobile",
           "regression",
           "Profile",
@@ -1338,7 +1338,7 @@ exports[`handleDailyReport Google Sheets requests Maestro run Maestro run matche
         [
           "profile",
           "notification-settings",
-          "shows reminders enabled",
+          "change notification settings shows reminders enabled",
           "mobile",
           "smoke",
           "Profile",
@@ -2571,7 +2571,7 @@ Received: true",
         [
           "desktop",
           "embed",
-          "shared work   covers both owners",
+          "shared work covers both owners",
           "ui",
           "smoke,regression",
           "",
@@ -2689,7 +2689,7 @@ Received: true",
         [
           "mobile",
           "embed",
-          "shared work   covers both owners",
+          "shared work covers both owners",
           "ui",
           "smoke,regression",
           "",
