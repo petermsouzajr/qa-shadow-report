@@ -169,22 +169,22 @@ describe('convertMaestro', () => {
     it('reports every labeled step as passed when the flow passes', () => {
       const reorder = flowByName(transformFixtures(), 'reorder last purchase');
       expect(rows(reorder)).toEqual([
-        { title: '[Checkout][smoke][C1060] opens the cart', state: 'passed', error: '' },
-        { title: '[Checkout][regression][C1061] shows last purchase', state: 'passed', error: '' },
+        { title: 'reorder last purchase [Checkout][smoke][C1060] opens the cart', state: 'passed', error: '' },
+        { title: 'reorder last purchase [Checkout][regression][C1061] shows last purchase', state: 'passed', error: '' },
       ]);
     });
 
     it('marks steps after a mid-flow failure as not run, blocked by the failed case', () => {
       const savedCard = flowByName(transformFixtures(), 'checkout with saved card');
       expect(rows(savedCard)).toEqual([
-        { title: '[Checkout][smoke][C1042] shows the saved card', state: 'passed', error: '' },
+        { title: 'checkout with saved card [Checkout][smoke][C1042] shows the saved card', state: 'passed', error: '' },
         {
-          title: '[Checkout][smoke][C1043] completes payment with saved card',
+          title: 'checkout with saved card [Checkout][smoke][C1043] completes payment with saved card',
           state: 'failed',
           error: 'Assertion is false: "Payment complete" is visible',
         },
         {
-          title: '[Checkout][regression][C1044] sends a receipt',
+          title: 'checkout with saved card [Checkout][regression][C1044] sends a receipt',
           state: NOT_RUN_STATE,
           error: 'blocked by C1043',
         },
@@ -194,13 +194,13 @@ describe('convertMaestro', () => {
     it('reports a failed optional step as failed (non-blocking) and keeps going', () => {
       const promo = flowByName(transformFixtures(), 'apply promo code');
       expect(rows(promo)).toEqual([
-        { title: '[Checkout][regression][C1050] applies a promo code', state: 'passed', error: '' },
+        { title: '[regression] apply promo code [Checkout][regression][C1050] applies a promo code', state: 'passed', error: '' },
         {
-          title: '[Checkout][regression][C1051] shows free shipping banner',
+          title: '[regression] apply promo code [Checkout][regression][C1051] shows free shipping banner',
           state: 'failed',
           error: 'optional check failed (non-blocking)',
         },
-        { title: '[Checkout][smoke][C1052] keeps the cart items', state: 'passed', error: '' },
+        { title: '[regression] apply promo code [Checkout][smoke][C1052] keeps the cart items', state: 'passed', error: '' },
       ]);
     });
 
@@ -214,7 +214,7 @@ describe('convertMaestro', () => {
     it('adds a row for a failed unlabeled step and blocks the labeled steps after it', () => {
       const signUp = flowByName(transformFixtures(), 'sign up new user');
       expect(rows(signUp)).toEqual([
-        { title: '[Onboarding][smoke][C3001] shows the sign up form', state: 'passed', error: '' },
+        { title: 'sign up new user [Onboarding][smoke][C3001] shows the sign up form', state: 'passed', error: '' },
         // The unlabeled failure sits where it happened, before the steps it blocked.
         {
           title: '[Onboarding][smoke] unlabeled step failed in sign up new user',
@@ -222,7 +222,7 @@ describe('convertMaestro', () => {
           error: 'Element not found: Text matching regex: Accept terms',
         },
         {
-          title: '[Onboarding][smoke][C3002] lands on the welcome screen',
+          title: 'sign up new user [Onboarding][smoke][C3002] lands on the welcome screen',
           state: NOT_RUN_STATE,
           error: 'blocked by unlabeled step',
         },
@@ -232,7 +232,7 @@ describe('convertMaestro', () => {
     it('uses a label on the runFlow step and ignores labels inside the subflow', () => {
       const reorder = flowByName(transformFixtures(), 'reorder last purchase');
       const titles = reorder.tests.map((t) => t.fullTitle);
-      expect(titles).toContain('[Checkout][smoke][C1060] opens the cart');
+      expect(titles).toContain('reorder last purchase [Checkout][smoke][C1060] opens the cart');
       expect(titles.some((t) => t.includes('C9999'))).toBe(false);
     });
 

@@ -232,7 +232,6 @@ qa-shadow-report reads [Maestro](https://maestro.dev) flow results. A Maestro fl
 ```yaml
 # maestro/mobile/checkout/saved-card.yaml
 appId: com.example.shop
-name: checkout with saved card
 ---
 - launchApp
 - assertVisible:
@@ -250,6 +249,35 @@ name: checkout with saved card
 - A flow with **no labels** is reported as one row. Tag it with flow `properties:` (`team`, `category`, `caseId`) or `tags:`.
 - Labels inside a `runFlow` subflow are ignored, because a shared subflow would repeat its rows in every flow that uses it. To report a subflow, label the `runFlow` step itself.
 - Put flows under `maestro/<type>/<area>/flow.yaml`, as with `cypress/e2e/<type>/<area>`. The folder after `maestro/` is the **Type** (add it to `testTypes`, for example `mobile`), and the folders below it are the **Area**.
+
+**Share a team, category and name across the whole flow.** The flow header works like a Cypress `describe`. Its `properties: team:`, `properties: category:`, `tags:` and `name:` apply to **every labeled check** in the flow, and each label can add more on top. Teams and categories combine and repeat tags are counted once, exactly like Cypress and Playwright.
+
+```yaml
+# maestro/mobile/profile/profile.yaml
+appId: com.example.app
+name: Profile
+properties:
+  team: ProfileCrafters
+  category: smoke
+---
+- assertVisible:
+    label: "shows the avatar [C301]"
+- assertVisible:
+    label: "edit saves the name [C302][usability]"
+- assertVisible:
+    label: "sends the usage event [C304][DataTeam]"
+```
+
+| test name | category | team | manual case |
+| --- | --- | --- | --- |
+| Profile shows the avatar | smoke | ProfileCrafters | C301 |
+| Profile edit saves the name | smoke,usability | ProfileCrafters | C302 |
+| Profile sends the usage event | smoke | ProfileCrafters,DataTeam | C304 |
+
+- **Name:** when the flow sets `name:`, it goes in front of each label, like the `describe` text in a Cypress test name. A flow with no `name:` keeps just the label.
+- **Header caseId:** `properties: caseId:` is only used for a flow with no labels (one row). It is not copied to labeled checks, because each label has its own case ID.
+- **Labels add, they never remove.** A check can add a team or category, but it cannot remove one from the header. If a check should not count for the header team, put it in its own flow.
+- Existing labels that repeat the header team or category (for example `[ProfileCrafters]` in the label) still give the same team and category cells.
 
 **2. Run Maestro with a JUnit report and step logs, then run the report:**
 

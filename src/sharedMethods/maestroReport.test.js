@@ -54,7 +54,7 @@ describe('Maestro report end to end', () => {
     expect(byCase.C1043.slice(0, 6)).toEqual([
       'checkout',
       'saved-card',
-      'completes payment with saved card',
+      'checkout with saved card completes payment with saved card',
       'mobile',
       'smoke',
       'Checkout',
@@ -153,7 +153,7 @@ describe('Maestro report end to end', () => {
       expect(byCase.C1043.slice(0, 4)).toEqual([
         'checkout',
         'saved-card',
-        'completes payment with saved card',
+        'checkout with saved card completes payment with saved card',
         'mobile',
       ]);
       expect(byCase.C1044[8]).toBe('not run');
