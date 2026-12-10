@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.4.0 - 2026-12-09
+
 ### Changed
 
 - Maestro: the flow header now works like a Cypress `describe`. Its `properties: team:`, `properties: category:` and `tags:` are added to every labeled check, and a label can add more teams or categories on top (they combine and repeat tags count once, the same as Cypress and Playwright). The header `caseId` is still only used for flows with no labels. A label cannot remove a header team or category.
