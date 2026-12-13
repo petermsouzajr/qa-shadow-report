@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Dependencies: `chalk` is back on `^5.6.2` (it was `^6`, which requires Node 22). `chalk` 6 made installs on Node 18 and 20 print an engine warning, and fail when engine checks are strict, even though the package supports Node 18 and up. `chalk` 5 has the same API, and the output is unchanged.
+- Security: `fast-xml-parser` bumped to `^5.12.1`, and the `qs` override raised to `^6.17.2`, to pick up fixes for moderate advisories.
+- CI now runs lint and tests on Node 18, 20 and 22 (it was 20 and 22), so Node 18 support is checked on every PR.
+
 ## 2.4.0 - 2026-12-09
 
 ### Changed
@@ -102,4 +108,4 @@
 - Single constants source of truth: root `constants.js`; `src/constants.js` re-exports for backward-compatible import paths.
 - Config getters honor `globalThis.shadowConfigDetails` when set (tests) while still loading file config for CLI.
 - `package.json`: `engines.node >= 18`, explicit `files` whitelist for npm pack, `prepublishOnly` runs test + lint.
-- GitHub Actions CI: lint + test on Node 18 and 20 for PRs and `main`.
+- GitHub Actions CI: lint + test on Node 20 and 22 for PRs and `main`.
