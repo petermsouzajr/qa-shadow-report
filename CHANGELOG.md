@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.4.1 - 2026-12-13
+
 ### Changed
 
 - Dependencies: `chalk` is back on `^5.6.2` (it was `^6`, which requires Node 22). `chalk` 6 made installs on Node 18 and 20 print an engine warning, and fail when engine checks are strict, even though the package supports Node 18 and up. `chalk` 5 has the same API, and the output is unchanged.
